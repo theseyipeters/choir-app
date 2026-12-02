@@ -51,6 +51,8 @@ export interface ChoirEvent {
   venue: string;
   /** "rehearsal" for events made with Start rehearsal. */
   kind?: "rehearsal";
+  /** Self check-in has been ended by an admin (the QR stops working). */
+  checkin_closed?: boolean;
 }
 
 /** Someone not on the list who checked in on their phone. */
@@ -62,6 +64,8 @@ export interface Visitor {
   at: string;
   /** Set once an admin adds them to People. */
   person_id?: number;
+  /** Checked in on a phone that had already checked in this person: needs an admin to keep or remove. */
+  shared?: string | null;
 }
 
 export type LabelColor = "gray" | "black" | "maroon" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink";
@@ -95,6 +99,8 @@ export interface Entry {
   reason: string;
   /** How the ✓ was made: on their own phone (self check-in) or ticked by an admin. */
   checkin?: "self" | "admin" | null;
+  /** Checked in on a phone that had already checked in this person: needs an admin to keep or remove. */
+  shared?: string | null;
 }
 
 export interface Settings {

@@ -44,9 +44,11 @@ Sign out from **Settings › Sign out**. Changing `CHOIR_PASSCODE` signs every d
 - **Events**: create with a name, venue and date › click ticks › pick "Tick list" or "Attendance" › Copy for WhatsApp.
 - **Rehearsals & check-in**: **Start rehearsal** (Overview or Events) creates today's rehearsal at the rehearsal venue
   (Settings › Choir details) and shows a full-screen QR. Members scan it, find their name and tap once; their phone
-  remembers them next time. The QR changes every 30 seconds, so screenshots don't work, and each phone can check in one
-  person per event. People not on the list check in as visitors (name + phone); add them to People from the event page.
-  Any event has a **Check-in QR** button; admins can still tick people by hand. Check-ins show a phone badge.
+  remembers them next time. The QR's link changes every 30 seconds, so screenshots and saved links stop working within a
+  minute, and the pass a phone gets after scanning only works on that phone. Someone can check in a friend on their phone;
+  those show with a **\*** and a "to review" banner so an admin can Keep or Remove them. People not on the list check in as
+  visitors (name + phone); add them to People from the event page. **End check-in** (on the QR screen or event page) stops
+  the code and can mark everyone else absent; **Reopen check-in** undoes the stop. Admins can always tick by hand.
 - **People**: add choristers/volunteers, set voice part, status, leader/caller.
   Everyone has **labels** (Chorister, AEJ Volunteers, or your own; Settings › Labels). A volunteer who joins the choir keeps
   the AEJ Volunteers label and gets Chorister too.

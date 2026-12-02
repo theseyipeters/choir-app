@@ -544,6 +544,22 @@ export const actions: Record<string, Handler> = {
     await log("events", `Started rehearsal on ${day(date)} at ${venue}`);
     return { id: eid };
   },
+  /** End or reopen self check-in. Ending can mark everyone not checked in as absent (✕). */
+  "events/checkin": async (db, body, log) => {
+    const e = await one(db, "events", body.id);
+    if (!e) throw new NotFound("Event not found");
+    const open = !!body.open;
+    await db
+      .collection<Doc>("events")
+      .updateOne({ _id: e._id }, open ? { $unset: { checkin_closed: "", closed_at: "" } } : { $set: { checkin_closed: true, closed_at: new Date().toISOString() } });
+    let marked = 0;
+    if (!open && body.mark_absent) {
+      const r = await db.collection("entries").updateMany({ event_id: e._id, included: 1, d1: null }, { $set: { d1: 0, checkin: null } });
+      marked = r.modifiedCount;
+    }
+    await log("events", open ? `Reopened check-in for ${e.name}` : `Ended check-in for ${e.name}${marked ? ` (${marked} marked absent)` : ""}`);
+    return { marked };
+  },
   "events/delete": async (db, body, log) => {
     const e = await one(db, "events", body.id);
     await db.collection("entries").deleteMany({ event_id: Number(body.id) });
@@ -557,7 +573,10 @@ export const actions: Record<string, Handler> = {
     const changes: Doc = {};
     for (const f of ["included", "d1", "reason"]) if (f in body) changes[f] = body[f];
     // An admin tick replaces a self check-in; the phone stays linked so it can't check in someone else.
-    if ("d1" in changes) changes.checkin = changes.d1 === 1 ? "admin" : null;
+    if ("d1" in changes) {
+      changes.checkin = changes.d1 === 1 ? "admin" : null;
+      changes.shared = null; // an admin tick settles a shared-phone check-in
+    }
     const defaults: Doc = { included: 1, d1: null, d2: null, reason: "" };
     const onInsert = Object.fromEntries(Object.entries(defaults).filter(([k]) => !(k in changes)));
     await db.collection("entries").updateOne(key, { $set: changes, $setOnInsert: onInsert }, { upsert: true });
@@ -573,7 +592,27 @@ export const actions: Record<string, Handler> = {
     return {};
   },
 
+  /** Settle a check-in made on someone else's phone: keep it (✓ stays) or remove it (back to unconfirmed). */
+  "entries/review": async (db, body, log) => {
+    const key = { event_id: Number(body.event_id), person_id: Number(body.person_id) };
+    const keep = !!body.keep;
+    await db
+      .collection("entries")
+      .updateOne(key, { $set: keep ? { shared: null } : { shared: null, d1: null, checkin: null } });
+    const who = await personName(db, body.person_id);
+    const ev = (await one(db, "events", body.event_id))?.name ?? "an event";
+    await log("events", keep ? `Kept ${who}'s shared-phone check-in at ${ev}` : `Removed ${who}'s shared-phone check-in at ${ev}`);
+    return {};
+  },
+
   // ---------- visitors (self check-in, not on the list) ----------
+  "visitors/keep": async (db, body, log) => {
+    const v = await one(db, "visitors", body.id);
+    if (!v) throw new NotFound("Visitor not found");
+    await db.collection<Doc>("visitors").updateOne({ _id: v._id }, { $set: { shared: null } });
+    await log("events", `Kept visitor ${v.name}`);
+    return {};
+  },
   "visitors/delete": async (db, body, log) => {
     const v = await one(db, "visitors", body.id);
     if (!v) throw new NotFound("Visitor not found");
@@ -598,10 +637,10 @@ export const actions: Record<string, Handler> = {
       .collection("entries")
       .updateOne(
         { event_id: v.event_id, person_id: pid },
-        { $set: { included: 1, d1: 1, checkin: "self", device: v.device }, $setOnInsert: { d2: null, reason: "" } },
+        { $set: { included: 1, d1: 1, checkin: "self", device: v.device, shared: null }, $setOnInsert: { d2: null, reason: "" } },
         { upsert: true },
       );
-    await db.collection<Doc>("visitors").updateOne({ _id: v._id }, { $set: { person_id: pid } });
+    await db.collection<Doc>("visitors").updateOne({ _id: v._id }, { $set: { person_id: pid, shared: null } });
     await log("people", `Added visitor ${v.name} to People`);
     return { id: pid };
   },
