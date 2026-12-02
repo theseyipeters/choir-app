@@ -37,7 +37,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm p-6">
         <form onSubmit={submit} className="space-y-5">
           <div className="flex items-center gap-3">
-            <BrandMark />
+            <BrandMark className="size-12 rounded-xl" />
             <div className="leading-tight">
               <h1 className="font-display text-lg">Choir Care</h1>
               <p className="text-xs text-muted-foreground">Enter the choir admin passcode</p>

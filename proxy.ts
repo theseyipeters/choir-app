@@ -27,6 +27,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next's own static files and icons.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon).*)"],
+  // Everything except Next's own static files, icons and the web app manifest.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|manifest.webmanifest).*)"],
 };
