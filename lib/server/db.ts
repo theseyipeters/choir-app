@@ -3,8 +3,9 @@ import { Db, MongoClient } from "mongodb";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-// CHOIR_MONGO_URI wins; MONGODB_URI is what Vercel's MongoDB Atlas integration sets.
-const MONGO_URI = process.env.CHOIR_MONGO_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
+// CHOIR_MONGO_URI wins. Vercel's MongoDB Atlas integration sets <PREFIX>_URL; use the prefix "MONGODB".
+const MONGO_URI =
+  process.env.CHOIR_MONGO_URI || process.env.MONGODB_URL || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
 const IS_LOCAL = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(MONGO_URI);
 /** The connection string without its password, safe to show in error messages. */
 const SAFE_URI = MONGO_URI.replace(/\/\/[^@/]*@/, "//***@");

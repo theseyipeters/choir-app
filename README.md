@@ -29,7 +29,7 @@ Back up from **Settings › Full backup**; restore from **Settings › Restore f
 
 1. Import the GitHub repo in Vercel (framework: Next.js, no build settings to change).
 2. **Storage › Create Database › MongoDB Atlas** (free tier is plenty) and connect it to the project.
-   It adds `MONGODB_URI`. Or create a cluster at mongodb.com/atlas yourself and add `CHOIR_MONGO_URI`.
+   Set its **Custom Prefix** to `MONGODB`, so it adds `MONGODB_URL`. Or create a cluster at mongodb.com/atlas yourself and add `CHOIR_MONGO_URI`.
    Atlas network access must allow `0.0.0.0/0`, since Vercel's addresses change.
 3. Add **`CHOIR_PASSCODE`** (Settings › Environment Variables): a long phrase only the admins know.
    Without it the deployed app refuses to serve anything.
