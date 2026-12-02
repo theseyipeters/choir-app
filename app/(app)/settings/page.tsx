@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Church, DatabaseBackup, Download, FileSpreadsheet, HardDrive, Keyboard, LogOut, Music2, ScrollText, SunMoon, Tag, Upload } from "lucide-react";
+import { Church, DatabaseBackup, Download, FileSpreadsheet, HardDrive, Keyboard, LogOut, MapPin, Music2, ScrollText, SunMoon, Tag, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/components/app-state";
 import { LabelManager } from "@/components/labels";
+import { DEFAULT_VENUE } from "@/lib/types";
 import { ThemeSwitch } from "@/components/theme";
 import { Button, Card, CardContent, CardHeader, Field, Input, Kbd, PageHeader, buttonClass } from "@/components/ui";
 
@@ -12,11 +13,13 @@ export default function SettingsPage() {
   const { S, act, confirm } = useData();
   const [choir, setChoir] = useState(S.settings.choir_name ?? "");
   const [church, setChurch] = useState(S.settings.church_name ?? "");
+  const [venue, setVenue] = useState(S.settings.default_venue || DEFAULT_VENUE);
   const file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: "start" });
   }, []);
-  const dirty = choir !== (S.settings.choir_name ?? "") || church !== (S.settings.church_name ?? "");
+  const dirty =
+    choir !== (S.settings.choir_name ?? "") || church !== (S.settings.church_name ?? "") || venue !== (S.settings.default_venue || DEFAULT_VENUE);
 
   const restore = async (f: File) => {
     let data: unknown;
@@ -52,9 +55,12 @@ export default function SettingsPage() {
             <Field label="Church name" hint="Used at the top of attendance lists">
               <Input icon={<Church />} value={church} onChange={(e) => setChurch(e.target.value)} />
             </Field>
+            <Field label="Rehearsal venue" hint="Used when you tap Start rehearsal">
+              <Input icon={<MapPin />} value={venue} onChange={(e) => setVenue(e.target.value)} />
+            </Field>
             <div className="flex items-center justify-end gap-3 pt-1">
               {dirty && <span className="text-xs text-muted-foreground">Unsaved changes</span>}
-              <Button disabled={!dirty} onClick={() => act("/api/settings", { choir_name: choir, church_name: church }, "Saved")}>
+              <Button disabled={!dirty} onClick={() => act("/api/settings", { choir_name: choir, church_name: church, default_venue: venue.trim() || DEFAULT_VENUE }, "Saved")}>
                 Save changes
               </Button>
             </div>
@@ -75,8 +81,7 @@ export default function SettingsPage() {
           <CardContent>
             <div className="flex flex-col gap-4 rounded-lg border border-dashed p-5 sm:flex-row sm:items-center sm:justify-between">
               <p className="max-w-xl text-sm text-muted-foreground">
-                Your data lives in the local MongoDB database <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs">choir_care</code>{" "}
-                and never leaves this computer. Download a backup now and then and keep it somewhere safe.
+                Download a backup now and then and keep it somewhere safe.
               </p>
               <input
                 ref={file}

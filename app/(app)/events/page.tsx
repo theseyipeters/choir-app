@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, CalendarDays, CalendarPlus, MapPin, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, CalendarPlus, MapPin, Mic, Users } from "lucide-react";
 import { useData } from "@/components/app-state";
+import { useStartRehearsal } from "@/components/rehearsal";
 import { Combobox } from "@/components/combobox";
 import { DatePicker, eventPresets, nextWeekday, toIso } from "@/components/date-picker";
 import { eventFieldOptions, lastVenueFor } from "@/lib/format";
@@ -20,6 +21,7 @@ const todayIso = () => {
 
 export default function EventList() {
   const { S, act } = useData();
+  const rehearsal = useStartRehearsal();
   const router = useRouter();
   const [name, setName] = useState("");
   const [venue, setVenue] = useState("");
@@ -49,7 +51,16 @@ export default function EventList() {
 
   return (
     <>
-      <PageHeader eyebrow="Programmes" title="Events" description="Attendance lists for services and programmes." />
+      <PageHeader
+        eyebrow="Programmes"
+        title="Events"
+        description="Attendance lists for services, programmes and rehearsals."
+        actions={
+          <Button onClick={rehearsal.start}>
+            <Mic /> {rehearsal.existing ? "Open today's rehearsal" : "Start rehearsal"}
+          </Button>
+        }
+      />
 
       <Card id="new" className="mb-10 scroll-mt-24">
         <CardHeader icon={<CalendarPlus />} title="New event" description="Everyone active is added to the list. Tick attendance afterwards." />
