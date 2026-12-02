@@ -12,7 +12,7 @@
 
 @theme {
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-display-face), "Instrument Sans Variable", ui-sans-serif, sans-serif;
+  --font-display: var(--font-display-face), Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-background: var(--background);
@@ -108,6 +108,15 @@
   }
   ::selection {
     background: color-mix(in oklch, var(--foreground) 18%, transparent);
+  }
+}
+
+/* All headings use the display face (Charis SIL). Small uppercase labels (h4) stay in the sans. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
   }
 }
 
