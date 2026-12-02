@@ -71,7 +71,7 @@ tr.off td{opacity:.45}
 <body>
 <div class="app">
   <nav id="nav">
-    <div class="brand" id="brand">Choir Care<small>Local, private to this computer</small></div>
+    <div class="brand" id="brand">GPC Opic Choir<small>Local, private to this computer</small></div>
     <a href="#/">Dashboard</a>
     <a href="#/people">People</a>
     <a href="#/care">Care Tuesday</a>
@@ -135,7 +135,7 @@ function tags(p) {
 }
 
 function render() {
-  document.getElementById('brand').innerHTML = `${esc(settings().choir)}<small>Choir Care · private to this computer</small>`;
+  document.getElementById('brand').innerHTML = `${esc(settings().choir)}<small>GPC Opic Choir · private to this computer</small>`;
   const parts = (location.hash.replace(/^#\/?/, '') || '').split('/');
   const page = parts[0] || '';
   document.querySelectorAll('nav a').forEach(a => {

@@ -128,7 +128,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { open: paletteOpen, setOpen: setPalette } = useCommandPalette();
   const path = usePathname();
   useEffect(() => setMore(false), [path]);
-  const name = S?.settings.choir_name || "Choir Care";
+  const name = S?.settings.choir_name || "GPC Opic Choir";
 
   let body: ReactNode = children;
   if (error && !S) {
@@ -162,7 +162,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <BrandMark />
           <div className="min-w-0 leading-tight">
             <div className="truncate font-display text-[15px]">{name}</div>
-            <div className="text-xs text-muted-foreground">Choir Care</div>
+            <div className="text-xs text-muted-foreground">GPC Opic Choir</div>
           </div>
         </Link>
         <button

@@ -12,7 +12,7 @@ export async function proxy(req: NextRequest) {
   const isApi = pathname.startsWith("/api/");
 
   if (!passcode()) {
-    const msg = "Choir Care is not set up yet: add a CHOIR_PASSCODE environment variable and redeploy.";
+    const msg = "GPC Opic Choir is not set up yet: add a CHOIR_PASSCODE environment variable and redeploy.";
     return isApi
       ? NextResponse.json({ error: msg }, { status: 503 })
       : new NextResponse(msg, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });

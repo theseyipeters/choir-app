@@ -211,7 +211,7 @@ export async function backupJson(db: Db) {
 }
 
 export async function restoreJson(db: Db, data: Doc) {
-  if (data?.app !== "choir-care") throw new UserError("That file isn't a Choir Care backup.");
+  if (data?.app !== "choir-care") throw new UserError("That file isn't a GPC Opic Choir backup.");
   await wipe(db);
   for (const c of COLLECTIONS) {
     if (Array.isArray(data[c]) && data[c].length) await db.collection<Doc>(c).insertMany(data[c]);

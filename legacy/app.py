@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Choir Care - a small local app for managing choir members, care calls and event lists.
+"""GPC Opic Choir - a small local app for managing choir members, care calls and event lists.
 
-Run:   .venv/bin/python app.py      (or double-click "Start Choir Care.command")
+Run:   .venv/bin/python app.py      (or double-click "Start GPC Opic Choir.command")
 Open:  http://127.0.0.1:8765
 
 Data lives in the local MongoDB server (mongodb://127.0.0.1:27017), database "choir_care".
@@ -30,7 +30,7 @@ try:
     from pymongo import MongoClient, ReturnDocument, ASCENDING
     from pymongo.errors import ServerSelectionTimeoutError
 except ImportError:
-    sys.exit("pymongo isn't installed. Start the app with 'Start Choir Care.command', or run:\n"
+    sys.exit("pymongo isn't installed. Start the app with 'Start GPC Opic Choir.command', or run:\n"
              "  python3 -m venv .venv && .venv/bin/pip install pymongo")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -138,7 +138,7 @@ def restore_json(path):
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     if data.get("app") != "choir-care":
-        sys.exit("That file isn't a Choir Care backup.")
+        sys.exit("That file isn't a GPC Opic Choir backup.")
     wipe()
     for c in COLLECTIONS:
         if data.get(c):
@@ -458,7 +458,7 @@ def main():
     init_db()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     url = "http://%s:%d" % (HOST, PORT)
-    print("Choir Care is running at %s  (data: %s, database '%s')" % (url, MONGO_URI, DB_NAME))
+    print("GPC Opic Choir is running at %s  (data: %s, database '%s')" % (url, MONGO_URI, DB_NAME))
     print("Press Ctrl+C or close this window to stop.")
     if "--no-browser" not in sys.argv:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()

@@ -1,7 +1,7 @@
-CHOIR CARE - how to use
+GPC OPIC CHOIR - how to use
 =======================
 
-Start:  double-click "Start Choir Care.command"
+Start:  double-click "Start GPC Opic Choir.command"
         (first time on a Mac: right-click it > Open > Open, because macOS
         asks about files downloaded or made outside the App Store)
         Your browser opens at http://127.0.0.1:8765

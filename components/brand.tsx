@@ -43,7 +43,7 @@ export function LogoArt() {
   );
 }
 
-/** Choir Care mark: the logo on its white tile (white in dark mode too, like an app icon). */
+/** GPC Opic Choir mark: the logo on its white tile (white in dark mode too, like an app icon). */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span

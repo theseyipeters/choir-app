@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click this file to start Choir Care. Close this window to stop it.
+# Double-click this file to start GPC Opic Choir. Close this window to stop it.
 cd "$(dirname "$0")"
 if ! nc -z 127.0.0.1 27017 2>/dev/null; then
   echo "Starting MongoDB..."

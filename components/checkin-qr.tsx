@@ -92,7 +92,7 @@ export function CheckInQr({ e, onClose }: { e: ChoirEvent; onClose: () => void }
         <div className="flex min-w-0 items-center gap-3">
           <BrandMark className="size-10" />
           <div className="min-w-0 leading-tight">
-            <div className="truncate font-display text-lg">{S.settings.choir_name || "Choir Care"}</div>
+            <div className="truncate font-display text-lg">{S.settings.choir_name || "GPC Opic Choir"}</div>
             <div className="truncate text-xs text-black/55">{where}</div>
           </div>
         </div>

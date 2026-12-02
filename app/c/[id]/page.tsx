@@ -124,7 +124,7 @@ export default function CheckInPage() {
         <header className="mb-6 flex items-center gap-3">
           <BrandMark className="size-11 rounded-xl" />
           <div className="min-w-0 leading-tight">
-            <div className="truncate font-display text-lg">{info?.choir || "Choir Care"}</div>
+            <div className="truncate font-display text-lg">{info?.choir || "GPC Opic Choir"}</div>
             <div className="text-xs text-muted-foreground">Attendance check-in</div>
           </div>
         </header>

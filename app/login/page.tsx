@@ -39,7 +39,7 @@ export default function LoginPage() {
           <div className="flex items-center gap-3">
             <BrandMark className="size-12 rounded-xl" />
             <div className="leading-tight">
-              <h1 className="font-display text-lg">Choir Care</h1>
+              <h1 className="font-display text-lg">GPC Opic Choir</h1>
               <p className="text-xs text-muted-foreground">Enter the choir admin passcode</p>
             </div>
           </div>

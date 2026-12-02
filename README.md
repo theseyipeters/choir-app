@@ -1,11 +1,11 @@
-# Choir Care
+# GPC Opic Choir
 
 A small local app for managing choir members, Care Tuesday calls and event attendance lists.
 Built with Next.js — the same app serves the pages and its own API (`app/api/*`), backed by your local MongoDB.
 
 ## Start
 
-Double-click **Start Choir Care.command** (first time on a Mac: right-click › Open › Open).
+Double-click **Start GPC Opic Choir.command** (first time on a Mac: right-click › Open › Open).
 Your browser opens at http://127.0.0.1:8765. Close the Terminal window to stop.
 
 Or from a terminal (needs Node 20.19+; `nvm use` picks Node 22 from `.nvmrc`):

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Double-click this file to start Choir Care. Close this window to stop it.
+# Double-click this file to start GPC Opic Choir. Close this window to stop it.
 cd "$(dirname "$0")"
 
 # Use Node 22 from nvm if available (Node >= 20.19 is required).
@@ -20,5 +20,5 @@ if [ ! -f .next/BUILD_ID ] || [ -n "$(find app components lib -newer .next/BUILD
   npm run build || { echo "Build failed."; read -r; exit 1; }
 fi
 (sleep 2 && open "http://127.0.0.1:8765") &
-echo "Choir Care is running at http://127.0.0.1:8765 — close this window to stop."
+echo "GPC Opic Choir is running at http://127.0.0.1:8765 — close this window to stop."
 npm start

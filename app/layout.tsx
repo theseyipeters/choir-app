@@ -17,7 +17,7 @@ const display = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Choir Care", template: "%s · Choir Care" },
+  title: { default: "GPC Opic Choir", template: "%s · GPC Opic Choir" },
   description: "Manage choir members, care calls and event attendance lists.",
 };
 
