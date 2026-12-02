@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Check, Copy, Download, HelpCircle, MapPin, Pencil, Search, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, HelpCircle, MapPin, Pencil, Phone, QrCode, Search, Smartphone, Trash2, UserPlus, X } from "lucide-react";
 import { useData } from "@/components/app-state";
+import { CheckInQr } from "@/components/checkin-qr";
+import { todayIso } from "@/components/rehearsal";
 import { Combobox } from "@/components/combobox";
 import { DatePicker, eventPresets } from "@/components/date-picker";
 import { PersonLabels } from "@/components/labels";
@@ -29,15 +31,30 @@ import {
   cn,
 } from "@/components/ui";
 import { byLeader, byOrder, copyText, eventFieldOptions, eventMessage, fmtDate, isActive, lastVenueFor, nextTick, type EventFormat } from "@/lib/format";
-import type { ChoirEvent, Tick } from "@/lib/types";
+import type { ChoirEvent, Tick, Visitor } from "@/lib/types";
 
 type Show = "all" | "yes" | "no" | "unsure" | "off";
 
 export default function EventView() {
-  const { S, act, confirm } = useData();
+  const { S, act, confirm, reload } = useData();
   const router = useRouter();
   const id = Number(useParams<{ id: string }>().id);
   const e = S.events.find((x) => x.id === id);
+  const [qr, setQr] = useState(false);
+  const isToday = e?.date === todayIso();
+  // Opened from "Start rehearsal": show the QR straight away.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("checkin")) {
+      setQr(true);
+      history.replaceState(null, "", location.pathname);
+    }
+  }, []);
+  // On the day, keep the list live as people check in on their phones.
+  useEffect(() => {
+    if (!isToday || qr) return;
+    const t = setInterval(reload, 10_000);
+    return () => clearInterval(t);
+  }, [isToday, qr, reload]);
   const [fmt, setFmt] = useState<EventFormat>("ticks");
   const [leadersFirst, setLeadersFirst] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -58,7 +75,9 @@ export default function EventView() {
   const yes = cnt(1);
   const no = cnt(0);
   const unsure = cnt(null);
-  const message = eventMessage(S, e, rows, fmt, leadersFirst);
+  const visitors = S.visitors.filter((v) => v.event_id === id);
+  const newVisitors = visitors.filter((v) => !v.person_id);
+  const message = eventMessage(S, e, rows, fmt, leadersFirst, newVisitors);
 
   const shown = rows.filter((r) => {
     if (q && !`${r.p.name} ${r.p.short_name}`.toLowerCase().includes(q.toLowerCase())) return false;
@@ -99,6 +118,11 @@ export default function EventView() {
               </button>
             )}
             <span>{inc.length} people on the list</span>
+            {visitors.length > 0 && (
+              <span>
+                {visitors.length} visitor{visitors.length === 1 ? "" : "s"}
+              </span>
+            )}
           </span>
         }
         actions={
@@ -111,6 +135,9 @@ export default function EventView() {
             </a>
             <Button variant="outline" onClick={() => setEditing(true)}>
               <Pencil /> Edit details
+            </Button>
+            <Button onClick={() => setQr(true)}>
+              <QrCode /> Check-in QR
             </Button>
           </>
         }
@@ -195,7 +222,17 @@ export default function EventView() {
                       </div>
                     </Td>
                     <Td className="text-center">
-                      <TickButton value={x?.d1} disabled={!on} onClick={() => update(p.id, { d1: nextTick(x?.d1) })} />
+                      <span className="relative inline-block">
+                        <TickButton value={x?.d1} disabled={!on} onClick={() => update(p.id, { d1: nextTick(x?.d1) })} />
+                        {x?.checkin === "self" && x.d1 === 1 && (
+                          <span
+                            className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-amber text-amber-foreground ring-2 ring-card"
+                            title="Checked in on their phone"
+                          >
+                            <Smartphone className="size-2.5" />
+                          </span>
+                        )}
+                      </span>
                     </Td>
                     <Td className="hidden min-w-44 sm:table-cell">
                       <Input
@@ -221,8 +258,10 @@ export default function EventView() {
             </tbody>
           </Table>
           <p className="mt-3 text-xs text-muted-foreground">
-            Tap a tick to cycle <b>?</b> → <b>✓</b> → <b className="text-maroon">✕</b>. Untick “On” to leave someone off the list.
+            Tap a tick to cycle <b>?</b> → <b>✓</b> → <b className="text-maroon">✕</b>. Untick “On” to leave someone off the list.{" "}
+            <Smartphone className="inline size-3 align-[-1px]" /> = checked in on their phone.
           </p>
+          {visitors.length > 0 && <Visitors visitors={visitors} />}
         </div>
 
         <Card className="overflow-hidden 2xl:sticky 2xl:top-6">
@@ -254,7 +293,54 @@ export default function EventView() {
       </div>
 
       {editing && <EditEvent e={e} onClose={() => setEditing(false)} />}
+      {qr && <CheckInQr e={e} onClose={() => setQr(false)} />}
     </>
+  );
+}
+
+function Visitors({ visitors }: { visitors: Visitor[] }) {
+  const { act, confirm } = useData();
+  return (
+    <Card className="mt-6 overflow-hidden">
+      <div className="border-b px-4 py-3">
+        <h3 className="text-[15px] font-semibold">Visitors</h3>
+        <p className="text-xs text-muted-foreground">Checked in on their phone but not on the list. Add them to People to follow up.</p>
+      </div>
+      <ul className="divide-y">
+        {visitors.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+            <Avatar name={v.name} className="size-8 text-[11px]" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-medium">{v.name}</div>
+              <a href={`tel:${v.phone}`} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+                <Phone className="size-3" /> {v.phone}
+              </a>
+            </div>
+            {v.person_id ? (
+              <Badge variant="success">Added to People</Badge>
+            ) : (
+              <>
+                <Button size="sm" variant="outline" onClick={() => act("/api/visitors/add-person", { id: v.id }, `${v.name} added to People`)}>
+                  <UserPlus /> Add to People
+                </Button>
+                <Button
+                  size="icon-sm"
+                  variant="destructive-ghost"
+                  aria-label={`Remove ${v.name}`}
+                  title="Remove"
+                  onClick={async () =>
+                    (await confirm({ title: `Remove ${v.name}?`, description: "They'll be taken off this event's visitors.", confirmLabel: "Remove", destructive: true })) &&
+                    act("/api/visitors/delete", { id: v.id }, "Removed")
+                  }
+                >
+                  <Trash2 />
+                </Button>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

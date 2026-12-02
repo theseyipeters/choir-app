@@ -15,14 +15,15 @@ import {
   Mic2,
   PhoneCall,
   PhoneIncoming,
-  Search,
   Shuffle,
   UserPlus,
   UserRoundPlus,
   Users,
   Wrench,
+  Mic,
 } from "lucide-react";
 import { AddMembersDialog } from "@/components/add-members";
+import { useStartRehearsal } from "@/components/rehearsal";
 import { useData } from "@/components/app-state";
 import { Avatar, VOICE_BAR } from "@/components/person-badges";
 import { Badge, Button, Card, CardContent, CardHeader, EmptyState, PageHeader, ProgressRing, Stat, buttonClass, cn } from "@/components/ui";
@@ -137,12 +138,7 @@ function Overview() {
         ) : (
           <QuickAction icon={<UserRoundPlus />} label="Add one person" hint="With full details" href="/people?new=1" />
         )}
-        <QuickAction
-          icon={<Search />}
-          label="Find anyone"
-          hint="⌘K or /"
-          onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true }))}
-        />
+        <RehearsalAction />
         <QuickAction icon={<DatabaseBackup />} label="Back up data" hint="Download .json" href="/api/backup" />
       </section>
 
@@ -323,6 +319,18 @@ function Legend({ color, label, value }: { color: string; label: string; value: 
       <span className="flex-1 text-muted-foreground">{label}</span>
       <span className="font-medium tabular-nums">{value}</span>
     </div>
+  );
+}
+
+function RehearsalAction() {
+  const { start, existing } = useStartRehearsal();
+  return (
+    <QuickAction
+      icon={<Mic />}
+      label={existing ? "Open rehearsal" : "Start rehearsal"}
+      hint={existing ? "Show check-in QR" : "Today, with check-in QR"}
+      onClick={start}
+    />
   );
 }
 

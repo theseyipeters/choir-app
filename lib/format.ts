@@ -9,6 +9,7 @@ import {
   type Person,
   type Session,
   type Tick,
+  type Visitor,
 } from "./types";
 
 export const OUT_LABEL = Object.fromEntries(OUTCOMES) as Record<string, string>;
@@ -136,7 +137,14 @@ export const eventWhenWhere = (e: ChoirEvent) => [e.date ? fmtDate(e.date, true)
 export type EventFormat = "ticks" | "attendance";
 export type EventRow = { p: Person; en?: Entry };
 
-export function eventMessage(S: AppState, e: ChoirEvent, rowsIn: EventRow[], fmt: EventFormat, leadersFirst: boolean) {
+export function eventMessage(
+  S: AppState,
+  e: ChoirEvent,
+  rowsIn: EventRow[],
+  fmt: EventFormat,
+  leadersFirst: boolean,
+  visitors: Visitor[] = [],
+) {
   const { church } = choirSettings(S);
   const rows = rowsIn.filter((r) => r.en && r.en.included) as Required<EventRow>[];
   const sortFn = leadersFirst ? byLeader : (a: Person, b: Person) => (a.sort_order ?? 0) - (b.sort_order ?? 0);
@@ -160,6 +168,7 @@ export function eventMessage(S: AppState, e: ChoirEvent, rowsIn: EventRow[], fmt
       "",
       "*SUMMARY*",
       `Attending: ${c} choristers + ${v} volunteers = *${c + v}*${u ? ` (+${u} to confirm)` : ""}`,
+      ...(visitors.length ? [`Visitors: ${visitors.length}`] : []),
     ].join("\n");
   }
   const c = ch.filter((r) => r.en.d1 === 1);
@@ -171,7 +180,8 @@ export function eventMessage(S: AppState, e: ChoirEvent, rowsIn: EventRow[], fmt
     `🔘${shortLabel(e.name)} CHOIR ATTENDANCE`,
     ...c.map((r, i) => `${i + 1}. ${r.p.short_name}`),
     ...(v.length ? ["", `🔸${volName}`, ...v.map((r, i) => `${c.length + i + 1}. ${r.p.short_name}`)] : []),
+    ...(visitors.length ? ["", "🔹VISITORS", ...visitors.map((x, i) => `${c.length + v.length + i + 1}. ${x.name}`)] : []),
     "",
-    `Total - ${c.length + v.length}`,
+    `Total - ${c.length + v.length + visitors.length}`,
   ].join("\n");
 }

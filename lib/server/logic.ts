@@ -1,9 +1,11 @@
 import "server-only";
 import type { Db } from "mongodb";
-import { COLLECTIONS, Doc, EXCLUDED, PEOPLE_DEFAULTS, PEOPLE_FIELDS, find, insert, migrate, nextId, wipe } from "./db";
+import { DEFAULT_VENUE } from "@/lib/types";
+import { COLLECTIONS, Doc, EXCLUDED, PEOPLE_DEFAULTS, PEOPLE_FIELDS, find, insert, migrate, nextId, out, wipe } from "./db";
 
 export class UserError extends Error {}
 export class NotFound extends Error {}
+
 
 const digits = (s: string | null | undefined) => (s || "").replace(/\D/g, "");
 const nkey = (v: number | null | undefined) => (v == null ? Number.POSITIVE_INFINITY : v);
@@ -19,9 +21,13 @@ export async function getState(db: Db) {
   const sessions = (await find(db, "sessions")).sort((a, b) => cmp(b.date, a.date) || b.id - a.id);
   const assignments = (await find(db, "assignments")).sort((a, b) => a.id - b.id);
   const events = (await find(db, "events")).sort((a, b) => cmp(b.date || "", a.date || "") || b.id - a.id);
-  const entries = await db.collection("entries").find({}, { projection: { _id: 0 } }).toArray();
+  // Device ids stay on the server: they're only used to stop one phone checking in several people.
+  const entries = await db.collection("entries").find({}, { projection: { _id: 0, device: 0 } }).toArray();
   const labels = (await find(db, "labels")).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.id - b.id);
-  return { settings: s, people, sessions, assignments, events, entries, labels };
+  const visitors = (await db.collection<Doc>("visitors").find({}, { projection: { device: 0 } }).toArray())
+    .map(out)
+    .sort((a, b) => cmp(a.at || "", b.at || ""));
+  return { settings: s, people, sessions, assignments, events, entries, labels, visitors };
 }
 
 // ---------- randomizer ----------
@@ -167,11 +173,13 @@ export async function exportCsv(db: Db, kind: string, params: URLSearchParams): 
       .map((x) => {
         const p = people.get(x.person_id);
         const labels = (p?.labels || []).map((id: number) => labelNames.get(id)).filter(Boolean).join("; ");
-        return [p?.name, labels, p?.phone, tick(x.d1), x.reason || ""];
+        return [p?.name, labels, p?.phone, tick(x.d1), x.checkin === "self" ? "Own phone" : x.checkin === "admin" ? "Admin" : "", x.reason || ""];
       })
       .sort((a, b) => cmp(String(a[1]), String(b[1])));
+    for (const v of await db.collection<Doc>("visitors").find({ event_id: eid, person_id: { $exists: false } }).toArray())
+      rows.push([v.name, "Visitor", v.phone, "Yes", "Own phone", ""]);
     const slug = String(e.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `event-${eid}`;
-    return [`${slug}${e.date ? "-" + e.date : ""}.csv`, toCsv(["Name", "Labels", "Phone", "Attending", "Reason"], rows)];
+    return [`${slug}${e.date ? "-" + e.date : ""}.csv`, toCsv(["Name", "Labels", "Phone", "Attending", "Checked in by", "Reason"], rows)];
   }
   if (kind === "calllog") {
     const sessions = new Map((await find(db, "sessions")).map((s) => [s.id as number, s]));
@@ -518,9 +526,28 @@ export const actions: Record<string, Handler> = {
     await log("events", `Updated event ${set.name || (await one(db, "events", body.id))?.name}`);
     return {};
   },
+  /** "Start rehearsal": today's rehearsal at the default venue (opens the existing one if already started). */
+  "events/rehearsal": async (db, body, log) => {
+    const date = String(body.date || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new UserError("Couldn't tell today's date.");
+    const existing = await db.collection<Doc>("events").findOne({ kind: "rehearsal", date });
+    if (existing) return { id: existing._id, existing: true };
+    const settings: Doc = (await db.collection<Doc>("settings").findOne({ _id: "settings" })) || {};
+    const venue = String(settings.default_venue || DEFAULT_VENUE);
+    const eid = await insert(db, "events", { name: "Rehearsal", date, venue, title: "", kind: "rehearsal" });
+    const people = await db.collection<Doc>("people").find({ status: { $nin: EXCLUDED } }).toArray();
+    if (people.length) {
+      await db
+        .collection("entries")
+        .insertMany(people.map((p) => ({ event_id: eid, person_id: p._id, included: 1, d1: null, d2: null, reason: "" })));
+    }
+    await log("events", `Started rehearsal on ${day(date)} at ${venue}`);
+    return { id: eid };
+  },
   "events/delete": async (db, body, log) => {
     const e = await one(db, "events", body.id);
     await db.collection("entries").deleteMany({ event_id: Number(body.id) });
+    await db.collection("visitors").deleteMany({ event_id: Number(body.id) });
     await db.collection<Doc>("events").deleteOne({ _id: Number(body.id) });
     await log("events", `Deleted event ${e?.name ?? ""}`);
     return {};
@@ -529,6 +556,8 @@ export const actions: Record<string, Handler> = {
     const key = { event_id: Number(body.event_id), person_id: Number(body.person_id) };
     const changes: Doc = {};
     for (const f of ["included", "d1", "reason"]) if (f in body) changes[f] = body[f];
+    // An admin tick replaces a self check-in; the phone stays linked so it can't check in someone else.
+    if ("d1" in changes) changes.checkin = changes.d1 === 1 ? "admin" : null;
     const defaults: Doc = { included: 1, d1: null, d2: null, reason: "" };
     const onInsert = Object.fromEntries(Object.entries(defaults).filter(([k]) => !(k in changes)));
     await db.collection("entries").updateOne(key, { $set: changes, $setOnInsert: onInsert }, { upsert: true });
@@ -542,6 +571,39 @@ export const actions: Record<string, Handler> = {
       );
     if ("reason" in changes) await log("events", changes.reason ? `Reason for ${who} at ${ev}: ${quote(changes.reason)}` : `Cleared the reason for ${who} at ${ev}`);
     return {};
+  },
+
+  // ---------- visitors (self check-in, not on the list) ----------
+  "visitors/delete": async (db, body, log) => {
+    const v = await one(db, "visitors", body.id);
+    if (!v) throw new NotFound("Visitor not found");
+    await db.collection<Doc>("visitors").deleteOne({ _id: v._id });
+    await log("events", `Removed visitor ${v.name}`);
+    return {};
+  },
+  /** Turn a visitor into a person (status New, no labels yet) and tick them present at that event. */
+  "visitors/add-person": async (db, body, log) => {
+    const v = await one(db, "visitors", body.id);
+    if (!v) throw new NotFound("Visitor not found");
+    if (v.person_id) return { id: v.person_id };
+    const ev = await one(db, "events", v.event_id);
+    const pid = await createPerson(db, {
+      name: v.name,
+      phone: v.phone,
+      status: "New",
+      labels: [],
+      notes: ev ? `First came to ${ev.name}${ev.date ? ` on ${day(ev.date)}` : ""} as a visitor.` : "",
+    });
+    await db
+      .collection("entries")
+      .updateOne(
+        { event_id: v.event_id, person_id: pid },
+        { $set: { included: 1, d1: 1, checkin: "self", device: v.device }, $setOnInsert: { d2: null, reason: "" } },
+        { upsert: true },
+      );
+    await db.collection<Doc>("visitors").updateOne({ _id: v._id }, { $set: { person_id: pid } });
+    await log("people", `Added visitor ${v.name} to People`);
+    return { id: pid };
   },
 
   // ---------- settings ----------

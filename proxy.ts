@@ -3,6 +3,8 @@ import { SESSION_COOKIE, authEnabled, isSignedIn, passcode } from "@/lib/auth";
 
 /** Pages and endpoints anyone can open without the passcode. */
 const PUBLIC = ["/login", "/api/login"];
+/** Self check-in: the member page and its steps (guarded by the rotating code instead). */
+const PUBLIC_PREFIXES = ["/c/", "/api/checkin/"];
 
 export async function proxy(req: NextRequest) {
   if (!authEnabled()) return NextResponse.next();
@@ -16,7 +18,7 @@ export async function proxy(req: NextRequest) {
       : new NextResponse(msg, { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
 
-  if (PUBLIC.includes(pathname)) return NextResponse.next();
+  if (PUBLIC.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) return NextResponse.next();
   if (await isSignedIn(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
 
   if (isApi) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });

@@ -11,7 +11,7 @@ const IS_LOCAL = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(MONGO_URI);
 const SAFE_URI = MONGO_URI.replace(/\/\/[^@/]*@/, "//***@");
 const DB_NAME = process.env.CHOIR_DB || "choir_care";
 
-export const COLLECTIONS = ["settings", "people", "sessions", "assignments", "events", "entries", "labels", "activity", "meta", "counters"] as const;
+export const COLLECTIONS = ["settings", "people", "sessions", "assignments", "events", "entries", "labels", "activity", "meta", "counters", "visitors"] as const;
 
 export const PEOPLE_DEFAULTS = {
   name: "",
@@ -48,6 +48,8 @@ async function init(client: MongoClient): Promise<Db> {
   await db.collection("assignments").createIndex({ session_id: 1 });
   await db.collection("assignments").createIndex({ person_id: 1 });
   await db.collection("entries").createIndex({ event_id: 1, person_id: 1 }, { unique: true });
+  await db.collection("entries").createIndex({ event_id: 1, device: 1 });
+  await db.collection("visitors").createIndex({ event_id: 1 });
   if ((await db.collection("people").countDocuments({})) === 0) {
     await loadSeed(db);
   }

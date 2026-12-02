@@ -49,6 +49,19 @@ export interface ChoirEvent {
   /** yyyy-mm-dd, may be empty for older events */
   date: string;
   venue: string;
+  /** "rehearsal" for events made with Start rehearsal. */
+  kind?: "rehearsal";
+}
+
+/** Someone not on the list who checked in on their phone. */
+export interface Visitor {
+  id: number;
+  event_id: number;
+  name: string;
+  phone: string;
+  at: string;
+  /** Set once an admin adds them to People. */
+  person_id?: number;
 }
 
 export type LabelColor = "gray" | "black" | "maroon" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink";
@@ -80,11 +93,15 @@ export interface Entry {
   d1: Tick;
   d2: Tick;
   reason: string;
+  /** How the ✓ was made: on their own phone (self check-in) or ticked by an admin. */
+  checkin?: "self" | "admin" | null;
 }
 
 export interface Settings {
   choir_name?: string;
   church_name?: string;
+  /** Venue for Start rehearsal (defaults to Adonai Events Center, Opic). */
+  default_venue?: string;
   [k: string]: string | undefined;
 }
 
@@ -96,9 +113,12 @@ export interface AppState {
   events: ChoirEvent[];
   entries: Entry[];
   labels: Label[];
+  visitors: Visitor[];
   /** True when the app is behind the shared passcode (shows "Sign out"). */
   auth?: boolean;
 }
+
+export const DEFAULT_VENUE = "Adonai Events Center, Opic";
 
 export const EXCLUDED_STATUSES = ["Inactive", "On hold"];
 
