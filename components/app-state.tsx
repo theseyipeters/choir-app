@@ -11,6 +11,11 @@ export async function api<T = Record<string, unknown>>(path: string, body?: unkn
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+  if (r.status === 401) {
+    // Signed out (cookie expired or the passcode changed): back to the sign-in page.
+    location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
+    throw new Error("Please sign in again.");
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "Something went wrong");
   return j as T;

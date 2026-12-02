@@ -3,7 +3,11 @@ import { Db, MongoClient } from "mongodb";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const MONGO_URI = process.env.CHOIR_MONGO_URI || "mongodb://127.0.0.1:27017";
+// CHOIR_MONGO_URI wins; MONGODB_URI is what Vercel's MongoDB Atlas integration sets.
+const MONGO_URI = process.env.CHOIR_MONGO_URI || process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
+const IS_LOCAL = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(MONGO_URI);
+/** The connection string without its password, safe to show in error messages. */
+const SAFE_URI = MONGO_URI.replace(/\/\/[^@/]*@/, "//***@");
 const DB_NAME = process.env.CHOIR_DB || "choir_care";
 
 export const COLLECTIONS = ["settings", "people", "sessions", "assignments", "events", "entries", "labels", "activity", "meta", "counters"] as const;
@@ -108,11 +112,13 @@ export async function getDb(): Promise<Db> {
 
 function connect(): Promise<Db> {
   if (!g.__choirMongo) {
-    const client = new MongoClient(MONGO_URI, { serverSelectionTimeoutMS: 3000 });
+    const client = new MongoClient(MONGO_URI, { serverSelectionTimeoutMS: IS_LOCAL ? 3000 : 10000 });
     const ready = init(client).catch((err) => {
       g.__choirMongo = undefined;
       throw new Error(
-        `Can't reach MongoDB at ${MONGO_URI}. Start it with: brew services start mongodb-community (${err.message})`,
+        IS_LOCAL
+          ? `Can't reach MongoDB at ${SAFE_URI}. Start it with: brew services start mongodb-community (${err.message})`
+          : `Can't reach the database at ${SAFE_URI}. Check the connection string and Atlas network access (${err.message})`,
       );
     });
     g.__choirMongo = { client, ready };

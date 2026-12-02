@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Church, DatabaseBackup, Download, FileSpreadsheet, HardDrive, Keyboard, Music2, ScrollText, SunMoon, Tag, Upload } from "lucide-react";
+import { Church, DatabaseBackup, Download, FileSpreadsheet, HardDrive, Keyboard, LogOut, Music2, ScrollText, SunMoon, Tag, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useData } from "@/components/app-state";
 import { LabelManager } from "@/components/labels";
@@ -125,6 +125,23 @@ export default function SettingsPage() {
             </span>
           </CardContent>
         </Card>
+
+        {S.auth && (
+          <Card>
+            <CardHeader icon={<LogOut />} title="Sign out" description="Sign this device out. You'll need the admin passcode to get back in." />
+            <CardContent>
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  await fetch("/api/logout", { method: "POST" });
+                  location.href = "/login";
+                }}
+              >
+                <LogOut /> Sign out
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </>
   );

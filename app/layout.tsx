@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
-import { AppStateProvider } from "@/components/app-state";
-import { Shell } from "@/components/shell";
 import { themeScript } from "@/components/theme";
 import "./globals.css";
 
@@ -24,9 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans">
-        <AppStateProvider>
-          <Shell>{children}</Shell>
-        </AppStateProvider>
+        {children}
         <Toaster
           position="bottom-center"
           mobileOffset={{ bottom: 84 }}
