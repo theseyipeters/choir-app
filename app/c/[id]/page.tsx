@@ -15,7 +15,7 @@ import { fmtDate } from "@/lib/format";
 type Info = { ticket: string; event: { id: number; name: string; date: string; venue: string }; choir: string };
 type Match = { id: number; name: string };
 type Me = { id: number; name: string };
-type Done = { name: string; already: boolean; visitor?: boolean };
+type Done = { name: string; already: boolean; visitor?: boolean; shared?: boolean };
 
 const ME_KEY = "choir:me";
 const DEVICE_KEY = "choir:device";
@@ -76,7 +76,7 @@ export default function CheckInPage() {
     const k = url.searchParams.get("k");
     if (k) {
       let alive = true;
-      post<Info>("open", { event: eventId, k })
+      post<Info>("open", { event: eventId, k, device: deviceId() })
         .then((i) => {
           store.set(ticketKey, i, sessionStorage);
           // Drop the code from the address bar once it's used; the ticket now covers reloads.
@@ -100,7 +100,8 @@ export default function CheckInPage() {
   }, [eventId, ticketKey]);
 
   const finish = (d: Done, person?: Me) => {
-    if (person) {
+    // Remember the phone's own person, not friends checked in on it.
+    if (person && !d.shared) {
       store.set(ME_KEY, person);
       setMe(person);
     }
@@ -109,7 +110,7 @@ export default function CheckInPage() {
 
   const onError = useCallback(
     (msg: string) => {
-      if (/timed out|expired/i.test(msg)) {
+      if (/timed out|expired|has ended/i.test(msg)) {
         store.set(ticketKey, null, sessionStorage);
         setFatal(msg);
       }
@@ -157,7 +158,13 @@ export default function CheckInPage() {
             </Card>
 
             {done ? (
-              <DoneCard done={done} />
+              <DoneCard
+                done={done}
+                onAnother={() => {
+                  setDone(null);
+                  setMode("search");
+                }}
+              />
             ) : mode === "me" && me ? (
               <MeCard
                 me={me}
@@ -193,8 +200,8 @@ function useSubmit(ticket: string, onDone: (d: Done, p?: Me) => void, onError: (
     setBusy(true);
     setError("");
     try {
-      const r = await post<{ status: string; id: number; name: string }>("submit", { ticket, person_id: id, device: deviceId() });
-      onDone({ name: r.name, already: r.status === "already" }, { id: r.id, name: r.name });
+      const r = await post<{ status: string; id: number; name: string; shared?: boolean }>("submit", { ticket, person_id: id, device: deviceId() });
+      onDone({ name: r.name, already: r.status === "already", shared: r.shared }, { id: r.id, name: r.name });
     } catch (e) {
       const msg = (e as Error).message;
       setError(msg);
@@ -265,7 +272,7 @@ function SearchCard({
       return;
     }
     const t = setTimeout(() => {
-      post<{ people: Match[] }>("search", { ticket, q })
+      post<{ people: Match[] }>("search", { ticket, q, device: deviceId() })
         .then((r) => n === seq.current && setResults(r.people))
         .catch((e) => onError(e.message));
     }, 200);
@@ -349,8 +356,8 @@ function VisitorCard({
     setBusy(true);
     setError("");
     try {
-      const r = await post<{ status: string; name: string }>("visitor", { ticket, name, phone, device: deviceId() });
-      onDone({ name: r.name, already: r.status === "already", visitor: true });
+      const r = await post<{ status: string; name: string; shared?: boolean }>("visitor", { ticket, name, phone, device: deviceId() });
+      onDone({ name: r.name, already: r.status === "already", visitor: true, shared: r.shared });
     } catch (err) {
       const msg = (err as Error).message;
       setError(msg);
@@ -390,17 +397,36 @@ function VisitorCard({
   );
 }
 
-function DoneCard({ done }: { done: Done }) {
+function DoneCard({ done, onAnother }: { done: Done; onAnother: () => void }) {
+  const first = done.name.split(" ")[0];
   return (
     <Card className="p-6 text-center">
       <span className={cn("mx-auto mb-4 grid size-16 place-items-center rounded-full bg-success text-white")}>
         <Check className="size-8 stroke-[3]" />
       </span>
-      <h2 className="text-2xl">{done.already ? "Already checked in" : "You're checked in"}</h2>
-      <p className="mt-2 text-muted-foreground">
-        {done.already ? `${done.name}, you're already marked present. ` : `Thank you, ${done.name.split(" ")[0]}. `}
-        {done.visitor ? "We're glad you came." : "See you inside."}
-      </p>
+      {done.already ? (
+        <>
+          <h2 className="text-2xl">Already checked in</h2>
+          <p className="mt-2 text-muted-foreground">{done.name} is already marked present.</p>
+        </>
+      ) : done.shared ? (
+        <>
+          <h2 className="text-2xl">{first} is checked in</h2>
+          <p className="mt-2 text-muted-foreground">
+            Because this phone has already checked someone in, an admin will confirm {first}&apos;s attendance.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 className="text-2xl">You&apos;re checked in</h2>
+          <p className="mt-2 text-muted-foreground">
+            Thank you, {first}. {done.visitor ? "We're glad you came." : "See you inside."}
+          </p>
+        </>
+      )}
+      <button onClick={onAnother} className="mt-5 text-sm text-muted-foreground underline-offset-2 hover:underline">
+        Check in someone else
+      </button>
     </Card>
   );
 }
