@@ -96,6 +96,8 @@ export interface AppState {
   events: ChoirEvent[];
   entries: Entry[];
   labels: Label[];
+  /** True when the app is behind the shared passcode (shows "Sign out"). */
+  auth?: boolean;
 }
 
 export const EXCLUDED_STATUSES = ["Inactive", "On hold"];

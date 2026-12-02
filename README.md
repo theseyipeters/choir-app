@@ -19,11 +19,24 @@ npm run build && npm start   # production
 ## Data
 
 Stored in local MongoDB (`mongodb://127.0.0.1:27017`, database `choir_care`) — same database the old Python app used, so
-existing data carries over. Nothing goes online. On an empty database the app loads `seed.json`.
+existing data carries over. Locally nothing goes online. On an empty database the app loads `seed.json`.
 
 Environment variables (optional, see `.env.example`): `CHOIR_MONGO_URI`, `CHOIR_DB`.
 
 Back up from **Settings › Full backup**; restore from **Settings › Restore from backup**.
+
+## Deploying to Vercel
+
+1. Import the GitHub repo in Vercel (framework: Next.js, no build settings to change).
+2. **Storage › Create Database › MongoDB Atlas** (free tier is plenty) and connect it to the project.
+   It adds `MONGODB_URI`. Or create a cluster at mongodb.com/atlas yourself and add `CHOIR_MONGO_URI`.
+   Atlas network access must allow `0.0.0.0/0`, since Vercel's addresses change.
+3. Add **`CHOIR_PASSCODE`** (Settings › Environment Variables): a long phrase only the admins know.
+   Without it the deployed app refuses to serve anything.
+4. Deploy, sign in, then move your data over: locally **Settings › Full backup**, then on the live app
+   **Settings › Restore from backup**.
+
+Sign out from **Settings › Sign out**. Changing `CHOIR_PASSCODE` signs every device out.
 
 ## Using it
 
