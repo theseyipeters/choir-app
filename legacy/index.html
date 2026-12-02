@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choir Care</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1f1e1c;--muted:#6b6a65;--faint:#9a9890;--line:#e4e2dc;--accent:#2f5d8a;--accent-bg:#e7eef6;--ok:#2f7a3b;--ok-bg:#e6f2e6;--bad:#a3342d;--bad-bg:#f8e6e4;--warn:#8a5a00;--warn-bg:#fbefd6;--vol:#9a4d16;--vol-bg:#fbe8da;--r:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#191917;--card:#22221f;--ink:#ecebe6;--muted:#a9a79f;--faint:#7c7a73;--line:#34332f;--accent:#8db6df;--accent-bg:#1f2d3b;--ok:#8fcf95;--ok-bg:#1d2e1f;--bad:#ef9a92;--bad-bg:#3a201e;--warn:#f0c46a;--warn-bg:#352a14;--vol:#f2a46f;--vol-bg:#3a2617}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh}
+nav .brand{font-weight:600;font-size:16px;padding:0 10px 16px}
+nav .brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+nav a{display:block;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;margin-bottom:2px}
+nav a.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+main{padding:24px 28px 60px;max-width:1150px}
+h1{font-size:22px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font-size:24px;font-weight:600}
+.stat span{color:var(--muted);font-size:13px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.spacer{flex:1}
+button,.btn{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--faint)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){button.primary{color:#10202f}}
+button.danger{color:var(--bad)}
+button.small{padding:4px 9px;font-size:13px}
+input,select,textarea{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--bg)}
+tr.off td{opacity:.45}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px;font-weight:600;vertical-align:1px}
+.t-vol{background:var(--vol-bg);color:var(--vol)}
+.t-lead{background:var(--accent-bg);color:var(--accent)}
+.t-call{background:var(--ok-bg);color:var(--ok)}
+.t-hold{background:var(--warn-bg);color:var(--warn)}
+.muted{color:var(--muted)}
+.grp h3{margin:0;font-size:15px}
+.grp .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.grp .who{color:var(--muted);font-size:13px}
+.m{border-top:1px solid var(--line);padding:8px 0}
+.m .top{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.m .ph{font-size:13px;color:var(--muted)}
+.m .ctl{display:flex;gap:6px;margin-top:6px}
+.m .ctl input{flex:1;min-width:0;font-size:13px;padding:5px 7px}
+.m .ctl select{font-size:13px;padding:5px 6px}
+.o-reached{color:var(--ok)} .o-no_answer,.o-switched_off,.o-wrong_number{color:var(--bad)} .o-call_back{color:var(--warn)}
+.tri{width:38px;height:32px;justify-content:center;font-size:16px;padding:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.err{color:var(--bad);font-size:13px}
+.list a{color:var(--accent);text-decoration:none}
+.row2{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:860px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;overflow-x:auto;gap:4px;padding:10px;border-right:0;border-bottom:1px solid var(--line)}nav .brand{display:none}nav a{white-space:nowrap}main{padding:16px}.row2{grid-template-columns:1fr}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav id="nav">
+    <div class="brand" id="brand">Choir Care<small>Local, private to this computer</small></div>
+    <a href="#/">Dashboard</a>
+    <a href="#/people">People</a>
+    <a href="#/care">Care Tuesday</a>
+    <a href="#/events">Events</a>
+    <a href="#/calls">Call log</a>
+    <a href="#/settings">Settings and export</a>
+  </nav>
+  <main id="view">Loading…</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let S = null, P = {}, ui = {peopleQ: '', peopleF: 'all', editId: null, callQ: '', callO: '', evFmt: 'ticks', evLeaders: false};
+const OUTCOMES = [['', 'Not called yet'], ['reached', 'Reached'], ['no_answer', 'No answer'], ['switched_off', 'Switched off'], ['wrong_number', 'Wrong number'], ['call_back', 'Call back']];
+const OUT_LABEL = Object.fromEntries(OUTCOMES);
+const EXCLUDED = ['Inactive', 'On hold'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const view = () => document.getElementById('view');
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Something went wrong');
+  return j;
+}
+async function load() {
+  S = await api('/api/state');
+  P = Object.fromEntries(S.people.map(p => [p.id, p]));
+  render();
+}
+async function act(path, body, msg) {
+  try { const r = await api(path, body); await load(); if (msg) toast(msg); return r; }
+  catch (e) { alert(e.message); }
+}
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('Copied – paste it into WhatsApp');
+}
+const settings = () => ({choir: S.settings.choir_name || 'Choir', church: S.settings.church_name || ''});
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtDate(iso, long) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return long ? dt.toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'}) : `${d} ${MONTHS[m - 1]}`;
+}
+const digits = s => (s || '').replace(/\D/g, '');
+const active = p => !EXCLUDED.includes(p.status);
+const isPool = p => active(p) && !p.is_leader && !p.is_caller;
+const callers = () => S.people.filter(p => p.is_caller && active(p)).sort((a, b) => (a.caller_order ?? 999) - (b.caller_order ?? 999));
+const byOrder = (a, b) => (a.type === b.type ? 0 : a.type === 'chorister' ? -1 : 1) || (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name);
+const byLeader = (a, b) => (b.is_leader - a.is_leader) || (a.is_leader ? (a.leader_rank ?? 99) - (b.leader_rank ?? 99) : 0) || (a.sort_order ?? 0) - (b.sort_order ?? 0);
+function tags(p) {
+  let t = '';
+  if (p.type === 'volunteer') t += '<span class="tag t-vol">Volunteer</span>';
+  if (p.is_leader) t += '<span class="tag t-lead">Leader</span>';
+  if (p.is_caller) t += '<span class="tag t-call">Caller</span>';
+  if (EXCLUDED.includes(p.status)) t += `<span class="tag t-hold">${esc(p.status)}</span>`;
+  return t;
+}
+
+function render() {
+  document.getElementById('brand').innerHTML = `${esc(settings().choir)}<small>Choir Care · private to this computer</small>`;
+  const parts = (location.hash.replace(/^#\/?/, '') || '').split('/');
+  const page = parts[0] || '';
+  document.querySelectorAll('nav a').forEach(a => {
+    const p = a.getAttribute('href').replace(/^#\/?/, '');
+    a.classList.toggle('on', p === page);
+  });
+  const fn = {'': dashboard, people, care: () => parts[1] ? careSession(+parts[1]) : careList(), events: () => parts[1] ? eventView(+parts[1]) : eventList(), calls: callLog, settings: settingsPage}[page] || dashboard;
+  fn();
+}
+window.addEventListener('hashchange', render);
+
+/* ---------- Dashboard ---------- */
+function dashboard() {
+  const ch = S.people.filter(p => p.type === 'chorister' && active(p));
+  const vol = S.people.filter(p => p.type === 'volunteer' && active(p));
+  const leaders = S.people.filter(p => p.is_leader && active(p));
+  const latest = S.sessions[0];
+  let care = '<p class="muted">No Care Tuesday yet.</p>';
+  if (latest) {
+    const as = S.assignments.filter(a => a.session_id === latest.id);
+    const n = o => as.filter(a => a.outcome === o).length;
+    const bad = as.filter(a => ['no_answer', 'switched_off', 'wrong_number'].includes(a.outcome)).length;
+    care = `<p style="margin:0 0 10px"><a href="#/care/${latest.id}">${esc(latest.label)} · ${fmtDate(latest.date, true)}</a></p>
+      <div class="stats"><div class="stat"><b>${as.length}</b><span>To call</span></div><div class="stat"><b>${n('reached')}</b><span>Reached</span></div>
+      <div class="stat"><b>${bad}</b><span>Not reached</span></div><div class="stat"><b>${n('')}</b><span>Not called yet</span></div></div>`;
+  }
+  const voices = ['Soprano', 'Alto', 'Tenor', 'Bass'].map(v => `${v}: <b>${ch.filter(p => p.voice_part === v).length}</b>`).join(' · ');
+  const noVoice = ch.filter(p => !p.voice_part).length;
+  const checks = [];
+  S.people.filter(p => active(p) && digits(p.phone).length !== 11).forEach(p => checks.push(`${esc(p.name)} – phone "${esc(p.phone)}" doesn't have 11 digits`));
+  const seen = {};
+  S.people.filter(active).forEach(p => { const d = digits(p.phone); if (d.length >= 10) (seen[d] = seen[d] || []).push(p.name); });
+  Object.values(seen).filter(n => n.length > 1).forEach(n => checks.push(`Same phone number: ${n.map(esc).join(', ')}`));
+  if (noVoice) checks.push(`${noVoice} choristers have no voice part yet`);
+  const noStatus = ch.filter(p => !p.status).length;
+  if (noStatus) checks.push(`${noStatus} choristers have no status (Active / Inactive) yet`);
+  view().innerHTML = `<h1>Dashboard</h1><p class="sub">${esc(settings().choir)} at a glance</p>
+    <div class="stats"><div class="stat"><b>${ch.length}</b><span>Choristers</span></div><div class="stat"><b>${vol.length}</b><span>Active volunteers</span></div>
+    <div class="stat"><b>${leaders.length}</b><span>Leaders</span></div><div class="stat"><b>${callers().length}</b><span>Callers</span></div></div>
+    <div class="row2"><div class="card"><h3 style="margin-top:0">Latest care calls</h3>${care}</div>
+    <div class="card"><h3 style="margin-top:0">Voice parts</h3><p>${voices}</p><p class="muted">${noVoice ? noVoice + ' not filled in yet' : 'All filled in'}</p></div></div>
+    <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Data to tidy up</h3>${checks.length ? '<ul>' + checks.map(c => `<li>${c}</li>`).join('') + '</ul>' : '<p class="muted">Nothing to fix.</p>'}</div>`;
+}
+
+/* ---------- People ---------- */
+function people() {
+  const q = ui.peopleQ.toLowerCase(), f = ui.peopleF;
+  const list = S.people.filter(p => {
+    if (q && !(`${p.name} ${p.short_name} ${p.phone} ${p.roles}`.toLowerCase().includes(q) || digits(p.phone).includes(digits(q) || '~'))) return false;
+    if (f === 'chorister' || f === 'volunteer') return p.type === f && active(p);
+    if (f === 'leaders') return p.is_leader;
+    if (f === 'callers') return p.is_caller;
+    if (f === 'hold') return EXCLUDED.includes(p.status);
+    return true;
+  }).sort(byOrder);
+  view().innerHTML = `<h1>People</h1><p class="sub">Choristers and volunteers. Click a row to edit.</p>
+    <div id="editor"></div>
+    <div class="bar"><input id="pq" placeholder="Search name or phone" value="${esc(ui.peopleQ)}" style="width:240px">
+      <select id="pf">${[['all', 'Everyone'], ['chorister', 'Choristers'], ['volunteer', 'Volunteers'], ['leaders', 'Leaders'], ['callers', 'Callers'], ['hold', 'On hold / inactive']].map(([v, l]) => `<option value="${v}" ${f === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <span class="muted">${list.length} shown</span><span class="spacer"></span><button class="primary" id="add">Add person</button></div>
+    <table><thead><tr><th>Name</th><th>Phone</th><th class="hide-sm">Role(s)</th><th class="hide-sm">Voice</th><th class="hide-sm">Status</th></tr></thead><tbody>
+    ${list.map(p => `<tr class="click ${EXCLUDED.includes(p.status) ? 'off' : ''}" data-id="${p.id}"><td>${esc(p.name)}${tags(p)}</td><td>${esc(p.phone)}</td><td class="hide-sm muted">${esc(p.roles)}</td><td class="hide-sm">${esc(p.voice_part)}</td><td class="hide-sm">${esc(p.status)}</td></tr>`).join('')}
+    </tbody></table>`;
+  const pq = document.getElementById('pq');
+  pq.oninput = () => { ui.peopleQ = pq.value; const pos = pq.selectionStart; people(); const n = document.getElementById('pq'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.getElementById('pf').onchange = e => { ui.peopleF = e.target.value; people(); };
+  document.getElementById('add').onclick = () => { ui.editId = 'new'; people(); };
+  view().querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { ui.editId = +tr.dataset.id; people(); window.scrollTo(0, 0); });
+  if (ui.editId) editor(ui.editId === 'new' ? {type: 'chorister', status: ''} : P[ui.editId]);
+}
+function editor(p) {
+  const opt = (vals, cur) => vals.map(v => `<option ${v === (cur || '') ? 'selected' : ''}>${v}</option>`).join('');
+  const recruiters = S.people.filter(x => x.is_leader || x.is_caller).sort(byLeader);
+  const hist = p.id ? S.assignments.filter(a => a.person_id === p.id).map(a => ({a, s: S.sessions.find(s => s.id === a.session_id)})).filter(x => x.s).sort((x, y) => y.s.date.localeCompare(x.s.date)) : [];
+  const el = document.getElementById('editor');
+  el.innerHTML = `<div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">${p.id ? 'Edit ' + esc(p.name) : 'Add a person'}</h3>
+    <div class="form">
+      <label class="f">Full name<input id="e_name" value="${esc(p.name)}"></label>
+      <label class="f">Short name (for lists)<input id="e_short" value="${esc(p.short_name)}"></label>
+      <label class="f">Phone<input id="e_phone" value="${esc(p.phone)}" placeholder="0803 000 0000"></label>
+      <label class="f">Type<select id="e_type">${[['chorister', 'Chorister'], ['volunteer', 'Volunteer']].map(([v, l]) => `<option value="${v}" ${p.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f">Status<select id="e_status">${opt(['', 'Active', 'New', 'On hold', 'Inactive'], p.status)}</select></label>
+      <label class="f">Voice part<select id="e_voice">${opt(['', 'Soprano', 'Alto', 'Tenor', 'Bass', 'Instrumentalist'], p.voice_part)}</select></label>
+      <label class="f">Gender<select id="e_gender">${opt(['', 'Female', 'Male'], p.gender)}</select></label>
+      <label class="f">Role(s)<input id="e_roles" value="${esc(p.roles)}" placeholder="Head of Alto"></label>
+      <label class="f">Recruited by (volunteers)<select id="e_rec"><option value="">—</option>${recruiters.map(r => `<option value="${r.id}" ${p.recruited_by === r.id ? 'selected' : ''}>${esc(r.short_name)}</option>`).join('')}</select></label>
+      <label class="f">List position<input id="e_sort" type="number" value="${p.sort_order ?? ''}"></label>
+    </div>
+    <div class="bar" style="margin:14px 0 6px;gap:18px">
+      <label class="chk"><input type="checkbox" id="e_lead" ${p.is_leader ? 'checked' : ''}> Leader (not on call lists, listed first)</label>
+      <label class="f" style="flex-direction:row;align-items:center">Leader order <input id="e_rank" type="number" value="${p.leader_rank ?? ''}" style="width:70px"></label>
+      <label class="chk"><input type="checkbox" id="e_caller" ${p.is_caller ? 'checked' : ''}> Caller on Care Tuesday</label>
+      <label class="f" style="flex-direction:row;align-items:center">Caller order <input id="e_corder" type="number" value="${p.caller_order ?? ''}" style="width:70px"></label>
+    </div>
+    <label class="f">Notes<input id="e_notes" value="${esc(p.notes)}"></label>
+    <div class="bar" style="margin:14px 0 0"><button class="primary" id="e_save">Save</button><button id="e_cancel">Cancel</button><span class="spacer"></span>${p.id ? '<button class="danger" id="e_del">Delete</button>' : ''}</div>
+    ${hist.length ? `<h4>Call history</h4><table><tbody>${hist.map(({a, s}) => `<tr><td>${fmtDate(s.date, true)}</td><td>${esc(P[a.caller_id]?.short_name)}</td><td class="o-${a.outcome}">${OUT_LABEL[a.outcome]}</td><td class="muted">${esc(a.note)}</td></tr>`).join('')}</tbody></table>` : ''}
+  </div>`;
+  const v = id => document.getElementById(id).value;
+  document.getElementById('e_save').onclick = async () => {
+    const body = {id: p.id, name: v('e_name'), short_name: v('e_short') || v('e_name'), phone: v('e_phone'), type: v('e_type'), status: v('e_status'),
+      voice_part: v('e_voice'), gender: v('e_gender'), roles: v('e_roles'), recruited_by: v('e_rec'), sort_order: v('e_sort'), notes: v('e_notes'),
+      is_leader: document.getElementById('e_lead').checked, leader_rank: v('e_rank'), is_caller: document.getElementById('e_caller').checked, caller_order: v('e_corder')};
+    if (!body.name.trim()) { alert('Enter a name.'); return; }
+    ui.editId = null; await act('/api/people/save', body, 'Saved');
+  };
+  document.getElementById('e_cancel').onclick = () => { ui.editId = null; people(); };
+  const del = document.getElementById('e_del');
+  if (del) del.onclick = async () => {
+    if (!confirm(`Delete ${p.name}? This also removes them from every call list and event. To keep their history, set Status to Inactive instead.`)) return;
+    ui.editId = null; await act('/api/people/delete', {id: p.id}, 'Deleted');
+  };
+}
+
+/* ---------- Care Tuesday ---------- */
+function nextTuesday() {
+  const d = new Date(); d.setDate(d.getDate() + ((2 - d.getDay() + 7) % 7 || 7));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function careList() {
+  view().innerHTML = `<h1>Care Tuesday</h1><p class="sub">Each week, shuffle everyone who isn't a leader across the callers, then copy each caller's list to WhatsApp.</p>
+    <div class="card" style="margin-bottom:18px"><div class="bar" style="margin:0">
+      <label class="f">Date<input type="date" id="c_date" value="${nextTuesday()}"></label>
+      <label class="f">Label<input id="c_label" value="Care Tuesday"></label>
+      <span class="spacer"></span><button class="primary" id="c_new" style="align-self:flex-end">Create and randomize</button></div>
+      <p class="muted" style="margin:10px 0 0;font-size:13px">${callers().length} callers · ${S.people.filter(isPool).length} people to call. Nobody gets the same caller as the previous week, and volunteers aren't given to the person who recruited them.</p></div>
+    <div class="grid">${S.sessions.map(s => {
+      const as = S.assignments.filter(a => a.session_id === s.id);
+      const done = as.filter(a => a.outcome).length;
+      return `<a class="card" href="#/care/${s.id}" style="text-decoration:none;color:inherit"><b>${esc(s.label)}</b><div class="muted">${fmtDate(s.date, true)}</div><div style="margin-top:8px;font-size:14px">${as.length} people · ${done} called</div></a>`;
+    }).join('') || '<p class="muted">No sessions yet.</p>'}</div>`;
+  document.getElementById('c_new').onclick = async () => {
+    const r = await act('/api/sessions/create', {date: document.getElementById('c_date').value, label: document.getElementById('c_label').value}, 'Groups created');
+    if (r) location.hash = `#/care/${r.id}`;
+  };
+}
+function sessionGroups(s) {
+  const as = S.assignments.filter(a => a.session_id === s.id && P[a.person_id] && P[a.caller_id]);
+  const ids = [...new Set(as.map(a => a.caller_id))].sort((a, b) => (P[a].caller_order ?? 999) - (P[b].caller_order ?? 999));
+  return ids.map((cid, i) => ({n: i + 1, caller: P[cid], items: as.filter(a => a.caller_id === cid).sort((x, y) => byOrder(P[x.person_id], P[y.person_id]))}));
+}
+function careMessage(s, g) {
+  return [`*${settings().choir} – ${s.label} (${fmtDate(s.date)})*`, `*Group ${g.n} | Caller: ${g.caller.short_name}*`, '', 'Please call and check up on:', '',
+    ...g.items.map((a, i) => { const p = P[a.person_id]; return `${i + 1}. ${p.name} – ${p.phone}${p.type === 'volunteer' ? ' 🔸(Volunteer)' : ''}`; }),
+    '', 'Thank you and God bless you 🙏'].join('\n');
+}
+function careSession(id) {
+  const s = S.sessions.find(x => x.id === id);
+  if (!s) { location.hash = '#/care'; return; }
+  const groups = sessionGroups(s);
+  const all = groups.flatMap(g => g.items);
+  const count = f => all.filter(f).length;
+  const placed = new Set(all.map(a => a.person_id));
+  const missing = S.people.filter(p => isPool(p) && !placed.has(p.id));
+  const callerOpts = cur => callers().map(c => `<option value="${c.id}" ${c.id === cur ? 'selected' : ''}>${esc(c.short_name)}</option>`).join('');
+  view().innerHTML = `<p style="margin:0 0 6px"><a href="#/care" class="muted">← All weeks</a></p>
+    <h1>${esc(s.label)} · ${fmtDate(s.date, true)}</h1><p class="sub">${groups.length} callers · ${all.length} people (${count(a => P[a.person_id].type === 'volunteer')} volunteers)</p>
+    <div class="stats"><div class="stat"><b>${count(a => a.outcome === 'reached')}</b><span>Reached</span></div>
+      <div class="stat"><b>${count(a => ['no_answer', 'switched_off', 'wrong_number'].includes(a.outcome))}</b><span>Not reached</span></div>
+      <div class="stat"><b>${count(a => a.outcome === 'call_back')}</b><span>Call back</span></div>
+      <div class="stat"><b>${count(a => !a.outcome)}</b><span>Not called yet</span></div></div>
+    <div class="bar"><button id="s_all" class="primary">Copy all messages</button><button id="s_rand">Randomize again</button>
+      <a class="btn" href="/api/export/session?id=${s.id}">Download CSV</a><span class="spacer"></span><button class="danger" id="s_del">Delete week</button></div>
+    ${missing.length ? `<div class="card" style="margin-bottom:14px;border-color:var(--warn)"><b>Not on any list yet:</b> ${missing.map(p => `<span style="white-space:nowrap">${esc(p.name)}${p.type === 'volunteer' ? '<span class="tag t-vol">Volunteer</span>' : ''} <select data-add="${p.id}" class="small"><option value="">Add to…</option>${callerOpts()}</select></span>`).join(' &nbsp; ')}</div>` : ''}
+    <div class="grid">${groups.map(g => `<div class="card grp"><div class="head"><div><h3>Group ${g.n} · ${esc(g.caller.short_name)}</h3><div class="who">${esc(g.caller.phone)} · ${g.items.length} people</div></div>
+      <button class="small" data-copy="${g.n}">Copy</button></div>
+      ${g.items.map(a => { const p = P[a.person_id]; return `<div class="m"><div class="top"><span>${esc(p.name)}${p.type === 'volunteer' ? '<span class="tag t-vol">Volunteer</span>' : ''}</span><span class="o-${a.outcome}" style="font-size:12px">${a.outcome ? OUT_LABEL[a.outcome] : ''}</span></div>
+        <div class="ph">${esc(p.phone)}</div>
+        <div class="ctl"><select data-out="${a.id}">${OUTCOMES.map(([v, l]) => `<option value="${v}" ${a.outcome === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <input data-note="${a.id}" value="${esc(a.note)}" placeholder="Note"><select data-move="${a.id}" title="Move to another caller">${callerOpts(a.caller_id)}</select></div></div>`; }).join('')}
+    </div>`).join('')}</div>`;
+  document.getElementById('s_all').onclick = () => copy(groups.map(g => careMessage(s, g)).join('\n\n———————\n\n'));
+  document.getElementById('s_rand').onclick = () => { if (confirm('Shuffle everyone again? Any outcomes and notes for this week will be cleared.')) act('/api/sessions/randomize', {id: s.id}, 'Shuffled'); };
+  document.getElementById('s_del').onclick = () => { if (confirm('Delete this week and its call notes?')) act('/api/sessions/delete', {id: s.id}, 'Deleted').then(() => location.hash = '#/care'); };
+  view().querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(careMessage(s, groups[+b.dataset.copy - 1])));
+  view().querySelectorAll('[data-out]').forEach(el => el.onchange = () => act('/api/assignments/update', {id: +el.dataset.out, outcome: el.value}, 'Saved'));
+  view().querySelectorAll('[data-note]').forEach(el => el.onchange = () => act('/api/assignments/update', {id: +el.dataset.note, note: el.value}, 'Note saved'));
+  view().querySelectorAll('[data-move]').forEach(el => el.onchange = () => act('/api/assignments/update', {id: +el.dataset.move, caller_id: +el.value}, 'Moved'));
+  view().querySelectorAll('[data-add]').forEach(el => el.onchange = () => el.value && act('/api/assignments/add', {session_id: s.id, caller_id: +el.value, person_id: +el.dataset.add}, 'Added'));
+}
+
+/* ---------- Events ---------- */
+function eventList() {
+  view().innerHTML = `<h1>Events</h1><p class="sub">Attendance lists for programmes like AEJ or Holy Ghost Sunday – one or two days.</p>
+    <div class="card" style="margin-bottom:18px"><div class="form">
+      <label class="f">Event name<input id="ev_name" placeholder="AEJ and Holy Ghost Sunday"></label>
+      <label class="f">Day 1 label<input id="ev_d1" placeholder="AEJ (Saturday)"></label>
+      <label class="f">Day 2 label (optional)<input id="ev_d2" placeholder="Holy Ghost Service (Sunday)"></label>
+    </div><div class="bar" style="margin:12px 0 0"><button class="primary" id="ev_new">Create event</button><span class="err" id="ev_err"></span></div></div>
+    <div class="grid">${S.events.map(e => {
+      const en = S.entries.filter(x => x.event_id === e.id && x.included);
+      return `<a class="card" href="#/events/${e.id}" style="text-decoration:none;color:inherit"><b>${esc(e.name)}</b>
+        <div class="muted" style="font-size:13px">${esc(e.day1)}: ${en.filter(x => x.d1 === 1).length} attending${e.day2 ? `<br>${esc(e.day2)}: ${en.filter(x => x.d2 === 1).length} attending` : ''}</div></a>`;
+    }).join('') || '<p class="muted">No events yet.</p>'}</div>`;
+  const nm = document.getElementById('ev_name');
+  nm.oninput = () => document.getElementById('ev_err').textContent = '';
+  document.getElementById('ev_new').onclick = async () => {
+    if (!nm.value.trim()) { document.getElementById('ev_err').textContent = 'Give the event a name first.'; return; }
+    const r = await act('/api/events/create', {name: nm.value, day1: document.getElementById('ev_d1').value, day2: document.getElementById('ev_d2').value}, 'Event created');
+    if (r) location.hash = `#/events/${r.id}`;
+  };
+}
+const TICK = v => v === 1 ? '✅' : v === 0 ? '❌' : '❔';
+const nextTick = v => v === null || v === undefined ? 1 : v === 1 ? 0 : null;
+const shortLabel = l => (l || '').replace(/\(.*?\)/g, '').trim().toUpperCase();
+function eventMessage(e, rowsIn) {
+  const two = !!e.day2, {church} = settings();
+  const rows = rowsIn.filter(r => r.en && r.en.included);
+  const sortFn = ui.evLeaders ? byLeader : (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0);
+  const ch = rows.filter(r => r.p.type === 'chorister').sort((a, b) => sortFn(a.p, b.p));
+  const vol = rows.filter(r => r.p.type === 'volunteer').sort((a, b) => (a.p.sort_order ?? 0) - (b.p.sort_order ?? 0));
+  if (ui.evFmt === 'ticks') {
+    const line = (r, i) => `${i + 1}. ${r.p.name} - ${r.p.phone} ${TICK(r.en.d1)}${two ? TICK(r.en.d2) : ''}${r.en.reason ? ` (${r.en.reason})` : ''}`;
+    const sum = (k, lbl) => {
+      const c = ch.filter(r => r.en[k] === 1).length, v = vol.filter(r => r.en[k] === 1).length, u = rows.filter(r => r.en[k] === null || r.en[k] === undefined).length;
+      return `${lbl}: ${c} choristers + ${v} volunteers = *${c + v}*${u ? ` (+${u} to confirm)` : ''}`;
+    };
+    return [`*${e.title || e.name.toUpperCase()}*`, '(Names & Phone numbers)', two ? `_1st tick = ${e.day1} | 2nd tick = ${e.day2}_` : `_✅ = attending ${e.day1}_`, '',
+      '🔘 *CHORISTERS*', ...ch.map(line), ...(vol.length ? ['', '🔸 *VOLUNTEERS*', ...vol.map(line)] : []), '', '*SUMMARY*', sum('d1', e.day1), ...(two ? [sum('d2', e.day2)] : [])].join('\n');
+  }
+  const k = ui.evFmt === 'att2' ? 'd2' : 'd1', lbl = k === 'd2' ? e.day2 : e.day1;
+  const c = ch.filter(r => r.en[k] === 1), v = vol.filter(r => r.en[k] === 1);
+  return [`💠${church} Church`, '', `🔘${shortLabel(lbl)} CHOIR ATTENDANCE`, ...c.map((r, i) => `${i + 1}. ${r.p.short_name}`),
+    ...(v.length ? ['', '🔸VOLUNTEERS', ...v.map((r, i) => `${c.length + i + 1}. ${r.p.short_name}`)] : []), '', `Total - ${c.length + v.length}`].join('\n');
+}
+function eventView(id) {
+  const e = S.events.find(x => x.id === id);
+  if (!e) { location.hash = '#/events'; return; }
+  const en = Object.fromEntries(S.entries.filter(x => x.event_id === id).map(x => [x.person_id, x]));
+  const rows = S.people.filter(p => en[p.id] || active(p)).map(p => ({p, en: en[p.id]}))
+    .sort((a, b) => ui.evLeaders ? (a.p.type === b.p.type ? byLeader(a.p, b.p) : byOrder(a.p, b.p)) : byOrder(a.p, b.p));
+  if (ui.evFmt === 'att2' && !e.day2) ui.evFmt = 'att1';
+  const inc = rows.filter(r => r.en && r.en.included);
+  const cnt = k => inc.filter(r => r.en[k] === 1).length;
+  view().innerHTML = `<p style="margin:0 0 6px"><a href="#/events" class="muted">← All events</a></p>
+    <h1>${esc(e.name)}</h1><p class="sub">${esc(e.day1)}: <b>${cnt('d1')}</b> attending${e.day2 ? ` · ${esc(e.day2)}: <b>${cnt('d2')}</b> attending` : ''} · ${inc.length} on the list</p>
+    <details class="card" style="margin-bottom:16px"><summary style="cursor:pointer">Edit event details</summary><div class="form" style="margin-top:12px">
+      <label class="f">Event name<input id="x_name" value="${esc(e.name)}"></label><label class="f">Day 1 label<input id="x_d1" value="${esc(e.day1)}"></label>
+      <label class="f">Day 2 label<input id="x_d2" value="${esc(e.day2)}"></label><label class="f">Heading for tick list<input id="x_title" value="${esc(e.title)}" placeholder="${esc(e.name.toUpperCase())}"></label></div>
+      <div class="bar" style="margin:12px 0 0"><button class="primary" id="x_save">Save details</button><a class="btn" href="/api/export/event?id=${e.id}">Download CSV</a><span class="spacer"></span><button class="danger" id="x_del">Delete event</button></div></details>
+    <div class="row2"><div><table><thead><tr><th style="width:34px">On</th><th>Name</th><th title="${esc(e.day1)}">${esc(shortLabel(e.day1) || 'Day 1')}</th>${e.day2 ? `<th title="${esc(e.day2)}">${esc(shortLabel(e.day2))}</th>` : ''}<th>Reason</th></tr></thead><tbody>
+      ${rows.map(({p, en}) => { const on = en && en.included; return `<tr class="${on ? '' : 'off'}"><td><input type="checkbox" data-inc="${p.id}" ${on ? 'checked' : ''}></td><td>${esc(p.short_name)}${p.type === 'volunteer' ? '<span class="tag t-vol">Vol</span>' : p.is_leader ? '<span class="tag t-lead">Leader</span>' : ''}</td>
+        <td><button class="tri" data-t="d1" data-p="${p.id}" ${on ? '' : 'disabled'}>${TICK(en?.d1)}</button></td>${e.day2 ? `<td><button class="tri" data-t="d2" data-p="${p.id}" ${on ? '' : 'disabled'}>${TICK(en?.d2)}</button></td>` : ''}
+        <td><input data-r="${p.id}" value="${esc(en?.reason)}" placeholder="Reason" style="width:100%" ${on ? '' : 'disabled'}></td></tr>`; }).join('')}
+      </tbody></table><p class="muted" style="font-size:13px">Click a tick to cycle ❔ → ✅ → ❌. Untick "On" to leave someone off the list completely.</p></div>
+    <div><div class="card" style="position:sticky;top:16px"><div class="bar"><select id="fmt"><option value="ticks">Tick list (all names, both days)</option><option value="att1">Attendance – ${esc(e.day1)}</option>${e.day2 ? `<option value="att2">Attendance – ${esc(e.day2)}</option>` : ''}</select>
+      <label class="chk"><input type="checkbox" id="lead" ${ui.evLeaders ? 'checked' : ''}> Leaders first</label></div>
+      <textarea id="msg" rows="22" readonly></textarea><div class="bar" style="margin:10px 0 0"><button class="primary" id="cp">Copy for WhatsApp</button></div></div></div></div>`;
+  document.getElementById('fmt').value = ui.evFmt;
+  document.getElementById('msg').value = eventMessage(e, rows);
+  document.getElementById('fmt').onchange = ev => { ui.evFmt = ev.target.value; eventView(id); };
+  document.getElementById('lead').onchange = ev => { ui.evLeaders = ev.target.checked; eventView(id); };
+  document.getElementById('cp').onclick = () => copy(document.getElementById('msg').value);
+  const val = x => document.getElementById(x).value;
+  document.getElementById('x_save').onclick = () => act('/api/events/update', {id, name: val('x_name') || e.name, day1: val('x_d1'), day2: val('x_d2'), title: val('x_title')}, 'Saved');
+  document.getElementById('x_del').onclick = () => { if (confirm('Delete this event and its ticks?')) act('/api/events/delete', {id}, 'Deleted').then(() => location.hash = '#/events'); };
+  view().querySelectorAll('[data-inc]').forEach(el => el.onchange = () => act('/api/entries/update', {event_id: id, person_id: +el.dataset.inc, included: el.checked ? 1 : 0}));
+  view().querySelectorAll('[data-t]').forEach(el => el.onclick = () => { const cur = en[+el.dataset.p]?.[el.dataset.t]; act('/api/entries/update', {event_id: id, person_id: +el.dataset.p, [el.dataset.t]: nextTick(cur)}); });
+  view().querySelectorAll('[data-r]').forEach(el => el.onchange = () => act('/api/entries/update', {event_id: id, person_id: +el.dataset.r, reason: el.value}, 'Saved'));
+}
+
+/* ---------- Call log ---------- */
+function callLog() {
+  const q = ui.callQ.toLowerCase();
+  const items = S.assignments.map(a => ({a, s: S.sessions.find(s => s.id === a.session_id), p: P[a.person_id], c: P[a.caller_id]}))
+    .filter(x => x.s && x.p && x.c && (x.a.outcome || x.a.note))
+    .filter(x => !ui.callO || x.a.outcome === ui.callO)
+    .filter(x => !q || `${x.p.name} ${x.c.short_name} ${x.a.note}`.toLowerCase().includes(q))
+    .sort((x, y) => y.s.date.localeCompare(x.s.date));
+  view().innerHTML = `<h1>Call log</h1><p class="sub">Every call outcome and note, newest first.</p>
+    <div class="bar"><input id="lq" placeholder="Search name or note" value="${esc(ui.callQ)}" style="width:240px">
+      <select id="lo">${OUTCOMES.map(([v, l]) => `<option value="${v}" ${ui.callO === v ? 'selected' : ''}>${v ? l : 'All outcomes'}</option>`).join('')}</select>
+      <span class="spacer"></span><a class="btn" href="/api/export/calllog">Download CSV</a></div>
+    <table><thead><tr><th>Week</th><th>Person</th><th>Caller</th><th>Outcome</th><th>Note</th></tr></thead><tbody>
+    ${items.map(x => `<tr><td>${fmtDate(x.s.date, true)}</td><td>${esc(x.p.name)}${x.p.type === 'volunteer' ? '<span class="tag t-vol">Volunteer</span>' : ''}</td><td>${esc(x.c.short_name)}</td><td class="o-${x.a.outcome}">${OUT_LABEL[x.a.outcome]}</td><td class="muted">${esc(x.a.note)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Nothing logged yet. Record outcomes on the Care Tuesday page.</td></tr>'}
+    </tbody></table>`;
+  const lq = document.getElementById('lq');
+  lq.oninput = () => { ui.callQ = lq.value; const pos = lq.selectionStart; callLog(); const n = document.getElementById('lq'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.getElementById('lo').onchange = e => { ui.callO = e.target.value; callLog(); };
+}
+
+/* ---------- Settings ---------- */
+function settingsPage() {
+  view().innerHTML = `<h1>Settings and export</h1><p class="sub">Names used in WhatsApp messages, plus downloads and backups.</p>
+    <div class="card" style="margin-bottom:16px"><div class="form"><label class="f">Choir name (message headings)<input id="st_choir" value="${esc(S.settings.choir_name)}"></label>
+      <label class="f">Church name (attendance lists)<input id="st_church" value="${esc(S.settings.church_name)}"></label></div>
+      <div class="bar" style="margin:12px 0 0"><button class="primary" id="st_save">Save</button></div></div>
+    <div class="card"><h3 style="margin-top:0">Downloads</h3><div class="bar"><a class="btn" href="/api/export/people">People (CSV for Excel)</a><a class="btn" href="/api/export/calllog">Call log (CSV)</a><a class="btn" href="/api/backup">Full backup (.json)</a></div>
+      <p class="muted" style="font-size:13px;margin:0">All data lives in your local MongoDB (<code>mongodb://127.0.0.1:27017</code>, database <code>choir_care</code>). Download a backup now and then and keep it somewhere safe. To restore one, stop the app and run <code>.venv/bin/python app.py --restore choir-backup-….json</code> in the app's folder.</p></div>`;
+  document.getElementById('st_save').onclick = () => act('/api/settings', {choir_name: document.getElementById('st_choir').value, church_name: document.getElementById('st_church').value}, 'Saved');
+}
+
+load().catch(e => { view().innerHTML = `<p class="err">Couldn't load data: ${esc(e.message)}. Is the app still running?</p>`; });
+</script>
+</body>
+</html>

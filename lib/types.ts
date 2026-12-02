@@ -1,0 +1,110 @@
+export type PersonType = "chorister" | "volunteer";
+
+export interface Person {
+  id: number;
+  name: string;
+  short_name: string;
+  phone: string;
+  type: PersonType;
+  roles: string;
+  is_leader: number;
+  leader_rank: number | null;
+  is_caller: number;
+  caller_order: number | null;
+  voice_part: string;
+  gender: string;
+  status: string;
+  recruited_by: number | null;
+  sort_order: number | null;
+  notes: string;
+  /** Label ids, e.g. Chorister, AEJ Volunteers, or any custom label. */
+  labels: number[];
+  /** 1 = left off Care Tuesday calling lists. */
+  no_calls?: number;
+}
+
+export interface Session {
+  id: number;
+  date: string;
+  label: string;
+  /** Groups are saved for the week: no reshuffling or moving people between callers. */
+  locked?: boolean;
+  locked_at?: string;
+}
+
+export type Outcome = "" | "reached" | "no_answer" | "switched_off" | "wrong_number" | "call_back";
+
+export interface Assignment {
+  id: number;
+  session_id: number;
+  caller_id: number;
+  person_id: number;
+  outcome: Outcome;
+  note: string;
+}
+
+export interface ChoirEvent {
+  id: number;
+  name: string;
+  /** yyyy-mm-dd, may be empty for older events */
+  date: string;
+  venue: string;
+}
+
+export type LabelColor = "gray" | "black" | "maroon" | "red" | "orange" | "amber" | "green" | "teal" | "blue" | "violet" | "pink";
+
+export interface Label {
+  id: number;
+  name: string;
+  color: LabelColor;
+  /** Built-in labels ("chorister", "volunteer") can be renamed/recoloured but not deleted. */
+  system?: "chorister" | "volunteer";
+  order?: number;
+}
+
+export interface ActivityEntry {
+  id: number;
+  at: string;
+  category: "people" | "care" | "events" | "labels" | "settings";
+  action: string;
+  text: string;
+}
+
+/** 1 = attending, 0 = not attending, null = not confirmed yet */
+export type Tick = 1 | 0 | null;
+
+export interface Entry {
+  event_id: number;
+  person_id: number;
+  included: number;
+  d1: Tick;
+  d2: Tick;
+  reason: string;
+}
+
+export interface Settings {
+  choir_name?: string;
+  church_name?: string;
+  [k: string]: string | undefined;
+}
+
+export interface AppState {
+  settings: Settings;
+  people: Person[];
+  sessions: Session[];
+  assignments: Assignment[];
+  events: ChoirEvent[];
+  entries: Entry[];
+  labels: Label[];
+}
+
+export const EXCLUDED_STATUSES = ["Inactive", "On hold"];
+
+export const OUTCOMES: [Outcome, string][] = [
+  ["", "Not called yet"],
+  ["reached", "Reached"],
+  ["no_answer", "No answer"],
+  ["switched_off", "Switched off"],
+  ["wrong_number", "Wrong number"],
+  ["call_back", "Call back"],
+];

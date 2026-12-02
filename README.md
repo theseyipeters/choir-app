@@ -1,0 +1,53 @@
+# Choir Care
+
+A small local app for managing choir members, Care Tuesday calls and event attendance lists.
+Built with Next.js — the same app serves the pages and its own API (`app/api/*`), backed by your local MongoDB.
+
+## Start
+
+Double-click **Start Choir Care.command** (first time on a Mac: right-click › Open › Open).
+Your browser opens at http://127.0.0.1:8765. Close the Terminal window to stop.
+
+Or from a terminal (needs Node 20.19+; `nvm use` picks Node 22 from `.nvmrc`):
+
+```bash
+npm install
+npm run dev        # development, http://localhost:8765
+npm run build && npm start   # production
+```
+
+## Data
+
+Stored in local MongoDB (`mongodb://127.0.0.1:27017`, database `choir_care`) — same database the old Python app used, so
+existing data carries over. Nothing goes online. On an empty database the app loads `seed.json`.
+
+Environment variables (optional, see `.env.example`): `CHOIR_MONGO_URI`, `CHOIR_DB`.
+
+Back up from **Settings › Full backup**; restore from **Settings › Restore from backup**.
+
+## Using it
+
+- **Care Tuesday**: pick the date › Create draft groups › reshuffle/move until happy › **Save groups for the week** (locks them) › copy each group to WhatsApp, record outcomes and notes.
+- **Events**: create with a name, venue and date › click ticks › pick "Tick list" or "Attendance" › Copy for WhatsApp.
+- **People**: add choristers/volunteers, set voice part, status, leader/caller.
+  Everyone has **labels** (Chorister, AEJ Volunteers, or your own; Settings › Labels). A volunteer who joins the choir keeps
+  the AEJ Volunteers label and gets Chorister too.
+- **Activity**: every change made in the app is logged (who was added, calls logged, ticks, locks…).
+  Status "On hold" or "Inactive" keeps someone off call lists and new events.
+
+## Tips
+
+- Press **⌘K** (or **/**) anywhere to search people, weeks and events, or jump to an action.
+- On Care Tuesday, tap an outcome chip to record a call (tap again to clear); the eye icon previews the WhatsApp message.
+- Phones get a bottom tab bar; tap a phone number to call.
+- Light / dark / system theme: switch at the bottom of the sidebar, in Settings, or the moon button on phones.
+
+## Layout
+
+- `app/api/state` – everything the UI needs in one GET
+- `app/api/[...action]` – POST actions (`people/save`, `sessions/create`, `entries/update`, `restore`, …)
+- `app/api/export/[kind]`, `app/api/backup` – CSV / JSON downloads
+- `lib/server/` – MongoDB access and business logic (randomizer, exports)
+- `app/*/page.tsx`, `components/` – the UI (`components/ui.tsx` is the component kit; theme tokens live in `app/globals.css`)
+
+The original Python version is kept in `legacy/`.

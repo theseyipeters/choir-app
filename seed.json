@@ -1,0 +1,83 @@
+{
+  "settings": {"choir_name": "GPC OPIC Choir", "church_name": "OPIC"},
+  "people": [
+    {"key": "elizabeth_a", "name": "Elizabeth Adebisi Adekanye", "short_name": "Elizabeth Adekanye", "phone": "0708 980 0158", "type": "chorister", "roles": "Choir Coordinator / Choir Admin; FOP Leader", "is_leader": 1, "leader_rank": 1, "is_caller": 1, "caller_order": 1, "sort_order": 1},
+    {"key": "evans", "name": "Evans Chibuike Godwin Ogbuozor", "short_name": "Evans Ogbuozor", "phone": "0913 606 4907", "type": "chorister", "roles": "FOP Leader", "is_leader": 1, "leader_rank": 11, "sort_order": 2},
+    {"key": "gladys", "name": "Gladys Agumele Igenegbai", "short_name": "Gladys Igenegbai", "phone": "0810 882 7972", "type": "chorister", "roles": "FOP Leader", "is_leader": 1, "leader_rank": 12, "is_caller": 1, "caller_order": 7, "sort_order": 3},
+    {"key": "cynthia", "name": "Cynthia C. Iwobi", "short_name": "Cynthia Iwobi", "phone": "0807 046 2663", "type": "chorister", "roles": "FOP Leader", "is_leader": 1, "leader_rank": 13, "sort_order": 4},
+    {"key": "victoria", "name": "Victoria Aribibade", "short_name": "Victoria Aribibade", "phone": "0810 102 6674", "type": "chorister", "roles": "Rep 2; Assistant Prayer Coordinator; FOP Leader", "is_leader": 1, "leader_rank": 5, "is_caller": 1, "caller_order": 3, "sort_order": 5},
+    {"key": "faith", "name": "Faith Erhijivwo", "short_name": "Faith Erhijivwo", "phone": "0701 129 0025", "type": "chorister", "roles": "Welfare Officer; FOP Leader", "is_leader": 1, "leader_rank": 7, "is_caller": 1, "caller_order": 6, "sort_order": 6},
+    {"key": "charles", "name": "Charles Popson", "short_name": "Charles Popson", "phone": "0708 096 9675", "type": "chorister", "roles": "Band, Social Media & Prayer Coordinator; HOP Leader", "is_leader": 1, "leader_rank": 3, "sort_order": 7},
+    {"key": "peace", "name": "Peace Favour Omozee", "short_name": "Peace Favour Omozee", "phone": "0701 950 1414", "type": "chorister", "roles": "HOP Leader", "is_leader": 1, "leader_rank": 14, "sort_order": 8},
+    {"key": "gloria", "name": "Gloria Effiong David", "short_name": "Gloria Effiong", "phone": "0704 466 5628", "type": "chorister", "roles": "Uniform Coordinator; Head of Soprano; HOP Leader", "is_leader": 1, "leader_rank": 8, "is_caller": 1, "caller_order": 4, "sort_order": 9},
+    {"key": "ohonsi", "name": "Elizabeth Ohonsi", "short_name": "Elizabeth Ohonsi", "phone": "0906 383 3516", "type": "chorister", "roles": "Head of Alto", "is_leader": 1, "leader_rank": 9, "sort_order": 10},
+    {"key": "christian", "name": "Christian Sopuruchkwu Egerue", "short_name": "Christian Egerue", "phone": "0811 823 7384", "type": "chorister", "roles": "Head of Tenor", "is_leader": 1, "leader_rank": 10, "sort_order": 11},
+    {"key": "blessing", "name": "Blessing Rhoda John", "short_name": "Blessing Rhoda John", "phone": "0812 640 9974", "type": "chorister", "sort_order": 12},
+    {"key": "oluwatobi", "name": "Oluwatobi Samuel Imolitie", "short_name": "Oluwatobi Imolitie", "phone": "0903 828 4926", "type": "chorister", "sort_order": 13},
+    {"key": "nubari", "name": "Nubari Nke-ee Teedum", "short_name": "Nubari Teedum", "phone": "0906 319 0035", "type": "chorister", "sort_order": 14},
+    {"key": "loveth", "name": "Loveth Joshua", "short_name": "Loveth Joshua", "phone": "0901 635 0470", "type": "chorister", "sort_order": 15},
+    {"key": "beloved", "name": "Beloved Abiel Agunbiade", "short_name": "Beloved Agunbiade", "phone": "0805 062 9144", "type": "chorister", "roles": "Finance Officer", "is_leader": 1, "leader_rank": 6, "is_caller": 1, "caller_order": 5, "sort_order": 16},
+    {"key": "jackson", "name": "Godwin Jackson", "short_name": "Mr Godwin Jackson", "phone": "0808 980 5092", "type": "chorister", "roles": "Music Director", "is_leader": 1, "leader_rank": 2, "sort_order": 17},
+    {"key": "susan", "name": "Susan Anosike", "short_name": "Susan Anosike", "phone": "0803 547 1818", "type": "chorister", "sort_order": 18},
+    {"key": "wisdom", "name": "Wisdom Excel Onyegbule", "short_name": "Wisdom Onyegbule", "phone": "0706 611 0477", "type": "chorister", "sort_order": 19},
+    {"key": "seyi", "name": "Oluwaseyi Ajiboye", "short_name": "Seyi Ajiboye", "phone": "0803 856 4918", "type": "chorister", "roles": "Data Analyst; Rep 1", "is_leader": 1, "leader_rank": 4, "is_caller": 1, "caller_order": 2, "sort_order": 20},
+    {"key": "josiah", "name": "Josiah Abari", "short_name": "Josiah Abari", "phone": "0905 098 5913", "type": "chorister", "sort_order": 21},
+    {"key": "andrew", "name": "Andrew Idoko", "short_name": "Andrew Idoko", "phone": "0805113865", "type": "chorister", "notes": "Phone number has 10 digits", "sort_order": 22},
+    {"key": "daniel", "name": "Daniel Ekpe", "short_name": "Daniel Ekpe", "phone": "0702 558 1143", "type": "chorister", "sort_order": 23},
+    {"key": "favour_m", "name": "Favour Michael", "short_name": "Favour Michael", "phone": "0803 062 3662", "type": "chorister", "sort_order": 24},
+    {"key": "effort", "name": "Effort Alieu", "short_name": "Effort Alieu", "phone": "0816 023 4383", "type": "chorister", "sort_order": 25},
+    {"key": "emmanuel", "name": "Emmanuel Bassey", "short_name": "Emmanuel Bassey", "phone": "0805 074 1470", "type": "chorister", "sort_order": 26},
+    {"key": "jude", "name": "Jude Ojieh", "short_name": "Jude Ojieh", "phone": "0808 949 3334", "type": "chorister", "notes": "Marked as wrong contact", "sort_order": 27},
+    {"key": "ugochi", "name": "Ugochi Mary Otaogu", "short_name": "Ugochi Otaogu", "phone": "0806 024 7534", "type": "chorister", "sort_order": 28},
+    {"key": "josephine", "name": "Josephine Paul", "short_name": "Josephine Paul", "phone": "0905 650 2707", "type": "chorister", "sort_order": 29},
+    {"key": "moses", "name": "Mr Moses", "short_name": "Mr Moses", "phone": "0813 251 6000", "type": "chorister", "sort_order": 30},
+
+    {"key": "samuel", "name": "Mr Samuel Jay", "short_name": "Mr Samuel", "phone": "0803 425 2246", "type": "volunteer", "status": "Active", "recruited_by": "seyi", "notes": "Also listed in the choir biodata", "sort_order": 101},
+    {"key": "favour_v", "name": "Favour", "short_name": "Favour", "phone": "0905 895 9207", "type": "volunteer", "status": "Active", "recruited_by": "beloved", "sort_order": 102},
+    {"key": "linda", "name": "Linda Ukafor", "short_name": "Linda Ukafor", "phone": "0701 513 9895", "type": "volunteer", "status": "Active", "recruited_by": "gladys", "sort_order": 103},
+    {"key": "gift", "name": "Gift Uzoma", "short_name": "Gift Uzoma", "phone": "0904 580 5123", "type": "volunteer", "status": "Active", "recruited_by": "gladys", "sort_order": 104},
+    {"key": "jerry", "name": "Jerry", "short_name": "Jerry", "phone": "0815 307 8539", "type": "volunteer", "status": "Active", "recruited_by": "gladys", "sort_order": 105},
+    {"key": "chinonso", "name": "Chinonso", "short_name": "Chinonso", "phone": "0902 739 6009", "type": "volunteer", "status": "Active", "recruited_by": "gladys", "sort_order": 106},
+    {"key": "elizabeth_v", "name": "Elizabeth", "short_name": "Elizabeth", "phone": "0913 606 4907", "type": "volunteer", "status": "Active", "recruited_by": "elizabeth_a", "notes": "Same number as Evans Ogbuozor - confirm", "sort_order": 107},
+    {"key": "patience", "name": "Patience", "short_name": "Patience", "phone": "0814 256 4860", "type": "volunteer", "status": "Active", "recruited_by": "seyi", "sort_order": 108},
+    {"key": "rose", "name": "Rose", "short_name": "Rose", "phone": "0802 145 2304", "type": "volunteer", "status": "Active", "recruited_by": "beloved", "notes": "Same number as Comfort", "sort_order": 109},
+    {"key": "comfort", "name": "Comfort", "short_name": "Comfort", "phone": "0802 145 2304", "type": "volunteer", "status": "Active", "recruited_by": "beloved", "notes": "Same number as Rose", "sort_order": 110},
+    {"key": "grace", "name": "Grace", "short_name": "Grace", "phone": "0816 944 6930", "type": "volunteer", "status": "On hold", "recruited_by": "gladys", "notes": "In media", "sort_order": 111},
+    {"key": "felix", "name": "Felix", "short_name": "Felix", "phone": "0814 495 2063", "type": "volunteer", "status": "On hold", "recruited_by": "gladys", "sort_order": 112},
+    {"key": "prince", "name": "Prince", "short_name": "Prince", "phone": "0901 321 7017", "type": "volunteer", "status": "On hold", "recruited_by": "elizabeth_a", "sort_order": 113},
+    {"key": "abigail", "name": "Abigail", "short_name": "Abigail", "phone": "0904 022 2664", "type": "volunteer", "status": "On hold", "recruited_by": "cynthia", "sort_order": 114},
+    {"key": "divine", "name": "Divine", "short_name": "Divine", "phone": "0704 023 4862", "type": "volunteer", "status": "On hold", "recruited_by": "cynthia", "notes": "Sunday only", "sort_order": 115}
+  ],
+  "sessions": [
+    {"date": "2026-11-17", "label": "Care Tuesday", "groups": {
+      "elizabeth_a": ["oluwatobi", "andrew", "samuel"],
+      "seyi": ["blessing", "josiah", "jude"],
+      "victoria": ["susan", "effort", "moses"],
+      "gloria": ["nubari", "daniel", "ugochi"],
+      "beloved": ["loveth", "favour_m", "josephine"],
+      "gladys": ["wisdom", "emmanuel"]
+    }, "outcomes": {
+      "emmanuel": ["reached", "Happy for the call. Attending both days; has uniform."],
+      "wisdom": ["switched_off", "Line was off."]
+    }},
+    {"date": "2026-12-01", "label": "Care Tuesday", "groups": {
+      "elizabeth_a": ["ugochi", "susan", "josiah", "jerry"],
+      "seyi": ["loveth", "andrew", "nubari"],
+      "victoria": ["favour_m", "jude", "chinonso", "patience"],
+      "gloria": ["wisdom", "blessing", "rose", "comfort"],
+      "beloved": ["moses", "oluwatobi", "linda", "gift"],
+      "faith": ["samuel", "emmanuel", "daniel"],
+      "gladys": ["josephine", "effort", "elizabeth_v", "favour_v"]
+    }, "outcomes": {}}
+  ],
+  "events": [
+    {"name": "AEJ and Holy Ghost Sunday", "day1": "AEJ (Saturday)", "day2": "Holy Ghost Service (Sunday)",
+     "title": "COMPLETE CHOIR BIODATA – OPIC",
+     "entries": {
+       "ohonsi": [0, 0, "nursing mom"], "loveth": [0, 0, "not responding"], "jackson": [1, 0, ""],
+       "wisdom": [0, 0, "presently not in Lagos"], "jude": [0, 0, "wrong contact"], "josephine": [0, 0, "nursing mom"],
+       "elizabeth_v": [1, 0, "Saturday only"], "patience": [1, null, ""], "rose": [1, null, ""], "comfort": [1, null, ""]
+     },
+     "default": [1, 1, ""]}
+  ]
+}
