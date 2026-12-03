@@ -13,6 +13,8 @@ export interface Person {
   caller_order: number | null;
   voice_part: string;
   gender: string;
+  /** Date of birth: "yyyy-mm-dd", or "--mm-dd" when the year isn't known. Empty if not set. */
+  dob?: string;
   status: string;
   recruited_by: number | null;
   sort_order: number | null;
@@ -21,6 +23,8 @@ export interface Person {
   labels: number[];
   /** 1 = left off Care Tuesday calling lists. */
   no_calls?: number;
+  /** Set when they have a photo: changes on each upload so browsers fetch the new one. */
+  photo?: string;
 }
 
 export interface Session {

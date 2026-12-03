@@ -265,6 +265,7 @@ const FIELD_TEXT: Record<string, string> = {
   caller_order: "caller order",
   voice_part: "voice part",
   gender: "gender",
+  dob: "date of birth",
   status: "status",
   recruited_by: "recruited by",
   sort_order: "list position",
@@ -274,6 +275,14 @@ const FIELD_TEXT: Record<string, string> = {
 };
 
 // ---------- people ----------
+/** "yyyy-mm-dd" or "--mm-dd" (year unknown); 29 Feb is allowed without a year. */
+function validDob(s: string) {
+  const m = /^(\d{4}|-)-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const y = m[1] === "-" ? 2000 : Number(m[1]);
+  const d = new Date(y, Number(m[2]) - 1, Number(m[3]));
+  return d.getMonth() === Number(m[2]) - 1 && d.getDate() === Number(m[3]) && (m[1] === "-" || d <= new Date());
+}
 const NUM_FIELDS = ["leader_rank", "caller_order", "recruited_by", "sort_order"];
 function cleanPerson(body: Doc) {
   const data: Doc = {};
@@ -287,6 +296,7 @@ function cleanPerson(body: Doc) {
       v = s === "" || s === "None" || s === "null" ? null : parseInt(s, 10);
       if (Number.isNaN(v)) v = null;
     } else v = String(v ?? "").trim();
+    if (f === "dob" && v && !validDob(v)) throw new UserError("Date of birth isn't a real date.");
     data[f] = v;
   }
   if ("name" in data && !data.name) throw new UserError("Name is required.");
@@ -395,8 +405,30 @@ export const actions: Record<string, Handler> = {
     await db.collection("entries").deleteMany({ person_id: pid });
     await db.collection("people").updateMany({ recruited_by: pid }, { $set: { recruited_by: null } });
     await db.collection<Doc>("people").deleteOne({ _id: pid });
+    await db.collection<Doc>("photos").deleteOne({ _id: pid });
     await log("people", `Deleted ${name}`);
     return {};
+  },
+
+  /** Set (data: a data: URL for a JPEG/PNG/WebP, up to ~400 KB) or remove (data: null) someone's photo. */
+  "people/photo": async (db, body, log) => {
+    const p = await one(db, "people", body.id);
+    if (!p) throw new NotFound("Person not found");
+    const pid = p._id as number;
+    if (!body.data) {
+      await db.collection<Doc>("photos").deleteOne({ _id: pid });
+      await db.collection<Doc>("people").updateOne({ _id: pid }, { $unset: { photo: "" } });
+      await log("people", `Removed ${p.name}'s photo`);
+      return { photo: null };
+    }
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.data));
+    if (!m) throw new UserError("That photo isn't a JPEG, PNG or WebP image.");
+    if (m[2].length > 550_000) throw new UserError("That photo is too large. Try a smaller one.");
+    const version = Date.now().toString(36);
+    await db.collection<Doc>("photos").replaceOne({ _id: pid }, { _id: pid, type: m[1], data: m[2], at: new Date().toISOString() }, { upsert: true });
+    await db.collection<Doc>("people").updateOne({ _id: pid }, { $set: { photo: version } });
+    await log("people", `${p.photo ? "Changed" : "Added"} ${p.name}'s photo`);
+    return { photo: version };
   },
 
   // ---------- labels ----------

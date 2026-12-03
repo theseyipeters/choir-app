@@ -11,7 +11,7 @@ const IS_LOCAL = /^mongodb:\/\/(127\.0\.0\.1|localhost)[:/]/.test(MONGO_URI);
 const SAFE_URI = MONGO_URI.replace(/\/\/[^@/]*@/, "//***@");
 const DB_NAME = process.env.CHOIR_DB || "choir_care";
 
-export const COLLECTIONS = ["settings", "people", "sessions", "assignments", "events", "entries", "labels", "activity", "meta", "counters", "visitors"] as const;
+export const COLLECTIONS = ["settings", "people", "sessions", "assignments", "events", "entries", "labels", "activity", "meta", "counters", "visitors", "photos"] as const;
 
 export const PEOPLE_DEFAULTS = {
   name: "",
@@ -25,6 +25,8 @@ export const PEOPLE_DEFAULTS = {
   caller_order: null as number | null,
   voice_part: "",
   gender: "",
+  /** "yyyy-mm-dd", or "--mm-dd" when only the day and month are known. */
+  dob: "",
   status: "",
   recruited_by: null as number | null,
   sort_order: null as number | null,

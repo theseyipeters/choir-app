@@ -257,7 +257,7 @@ export default function CareSession() {
           return (
             <Card key={g.caller.id}>
               <div className="flex items-center gap-3 border-b px-4 py-3">
-                <Avatar name={g.caller.short_name} />
+                <Avatar name={g.caller.short_name} person={g.caller} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate font-medium">{g.caller.short_name}</span>

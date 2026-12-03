@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useData } from "@/components/app-state";
 import { LabelPicker } from "@/components/labels";
+import { PhotoPicker } from "@/components/photo";
 import { Avatar, OutcomeBadge, PersonBadges, VoiceChip } from "@/components/person-badges";
 import {
   Badge,
@@ -43,7 +44,7 @@ import {
   buttonClass,
   cn,
 } from "@/components/ui";
-import { byLeader, byOrder, digits, fmtDate, isActive } from "@/lib/format";
+import { byLeader, byOrder, digits, dobParts, fmtDate, fmtDob, isActive, joinDob, waLink } from "@/lib/format";
 import { EXCLUDED_STATUSES, type Person } from "@/lib/types";
 
 type Filter = "all" | "leaders" | "callers" | "hold" | "nocalls" | `label:${number}`;
@@ -55,11 +56,6 @@ export default function PeoplePage() {
     </Suspense>
   );
 }
-
-const waLink = (phone: string) => {
-  const d = digits(phone);
-  return `https://wa.me/${d.startsWith("0") ? "234" + d.slice(1) : d}`;
-};
 
 function StatusDot({ status }: { status: string }) {
   if (!status) return <span className="text-xs text-muted-foreground/60">—</span>;
@@ -189,7 +185,7 @@ function People() {
               >
                 <Td>
                   <div className="flex items-center gap-3">
-                    <Avatar name={p.name} />
+                    <Avatar name={p.name} person={p} />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 font-semibold">
                         <span>{p.name}</span> <PersonBadges p={p} />
@@ -217,7 +213,7 @@ function People() {
             <button key={p.id} onClick={() => openPerson(p.id)} className={cn("text-left", !isActive(p) && "opacity-55")}>
               <Card className="group h-full p-5 transition-colors hover:border-foreground/25">
                 <div className="flex items-start justify-between">
-                  <Avatar name={p.name} className="size-10 text-xs" />
+                  <Avatar name={p.name} person={p} className="size-10 text-xs" />
                   <VoiceChip voice={p.voice_part} />
                 </div>
                 <div className="mt-3 font-medium">{p.name}</div>
@@ -254,6 +250,7 @@ function PersonSheet({ person, onClose }: { person: Person | null; onClose: () =
     status: person?.status ?? "",
     voice_part: person?.voice_part ?? "",
     gender: person?.gender ?? "",
+    dob: person?.dob ?? "",
     roles: person?.roles ?? "",
     recruited_by: person?.recruited_by?.toString() ?? "",
     sort_order: person?.sort_order?.toString() ?? "",
@@ -266,6 +263,15 @@ function PersonSheet({ person, onClose }: { person: Person | null; onClose: () =
   });
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  /** A photo chosen for a new person, uploaded once they're saved. */
+  const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const setPhoto = async (data: string | null) => {
+    if (!person) return setPendingPhoto(data);
+    setPhotoBusy(true);
+    await act("/api/people/photo", { id: person.id, data }, data ? "Photo saved" : "Photo removed");
+    setPhotoBusy(false);
+  };
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
 
   const recruiters = S.people.filter((x) => x.is_leader || x.is_caller).sort(byLeader);
@@ -284,7 +290,8 @@ function PersonSheet({ person, onClose }: { person: Person | null; onClose: () =
       return;
     }
     setSaving(true);
-    const r = await act("/api/people/save", { ...v, id: person?.id, short_name: v.short_name || v.name }, person ? "Changes saved" : `${v.name} added`);
+    const r = await act<{ id: number }>("/api/people/save", { ...v, id: person?.id, short_name: v.short_name || v.name }, person ? "Changes saved" : `${v.name} added`);
+    if (r && !person && pendingPhoto) await act("/api/people/photo", { id: r.id, data: pendingPhoto });
     setSaving(false);
     if (r) onClose();
   };
@@ -308,10 +315,18 @@ function PersonSheet({ person, onClose }: { person: Person | null; onClose: () =
       header={
         <div className="relative shrink-0 overflow-hidden border-b px-6 pt-6 pb-5">
           <div className="relative flex items-start gap-4">
-            <Avatar name={displayName} className="size-12 text-sm" />
+            <PhotoPicker
+              name={displayName}
+              person={person}
+              pending={pendingPhoto}
+              onPick={setPhoto}
+              onRemove={() => setPhoto(null)}
+              busy={photoBusy}
+            />
             <div className="min-w-0 flex-1">
               <div className="text-xs font-medium text-maroon">{person ? "Edit person" : "Add a person"}</div>
               <h2 className="mt-0.5 text-lg leading-tight font-semibold">{displayName}</h2>
+              {person?.dob && <div className="mt-0.5 text-xs text-muted-foreground">Born {fmtDob(person.dob)}</div>}
               {person && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   <PersonBadges p={person} />
@@ -370,6 +385,9 @@ function PersonSheet({ person, onClose }: { person: Person | null; onClose: () =
                 </option>
               ))}
             </Select>
+          </Field>
+          <Field label="Date of birth" hint="Year is optional" className="sm:col-span-2">
+            <DobInput value={v.dob} onChange={(dob) => setV({ ...v, dob })} />
           </Field>
           <Field label="Status" hint="On hold / Inactive keeps them off lists">
             <Select value={v.status} onChange={set("status")}>
@@ -517,5 +535,48 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <SectionLabel>{title}</SectionLabel>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
+  );
+}
+
+const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString(undefined, { month: "long" }));
+
+/** Day + month (+ optional year). Stores "yyyy-mm-dd", or "--mm-dd" without a year. */
+function DobInput({ value, onChange }: { value: string; onChange: (dob: string) => void }) {
+  const [parts, setParts] = useState(() => dobParts(value));
+  const update = (p: Partial<typeof parts>) => {
+    const next = { ...parts, ...p };
+    const max = new Date(Number(next.year) || 2000, Number(next.month) || 1, 0).getDate();
+    if (Number(next.day) > max) next.day = String(max);
+    setParts(next);
+    onChange(joinDob(next.day, next.month, next.year));
+  };
+  const days = new Date(Number(parts.year) || 2000, Number(parts.month) || 1, 0).getDate();
+  return (
+    <div className="flex gap-2">
+      <Select value={parts.day} onChange={(e) => update({ day: e.target.value })} aria-label="Day" className="w-20">
+        <option value="">Day</option>
+        {Array.from({ length: parts.month ? days : 31 }, (_, i) => (
+          <option key={i} value={i + 1}>
+            {i + 1}
+          </option>
+        ))}
+      </Select>
+      <Select value={parts.month} onChange={(e) => update({ month: e.target.value })} aria-label="Month" className="flex-1">
+        <option value="">Month</option>
+        {MONTH_NAMES.map((m, i) => (
+          <option key={m} value={i + 1}>
+            {m}
+          </option>
+        ))}
+      </Select>
+      <Input
+        value={parts.year}
+        onChange={(e) => update({ year: e.target.value.replace(/\D/g, "").slice(0, 4) })}
+        placeholder="Year"
+        inputMode="numeric"
+        aria-label="Year"
+        className="w-24 font-mono"
+      />
+    </div>
   );
 }

@@ -6,12 +6,14 @@ import { Suspense, useState, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  Cake,
   CalendarPlus,
   Crown,
   DatabaseBackup,
   HandHeart,
   ListChecks,
   Lock,
+  MessageCircle,
   Mic2,
   PhoneCall,
   PhoneIncoming,
@@ -27,7 +29,7 @@ import { useStartRehearsal } from "@/components/rehearsal";
 import { useData } from "@/components/app-state";
 import { Avatar, VOICE_BAR } from "@/components/person-badges";
 import { Badge, Button, Card, CardContent, CardHeader, EmptyState, PageHeader, ProgressRing, Stat, buttonClass, cn } from "@/components/ui";
-import { callers, choirSettings, digits, eventWhenWhere, fmtDate, isActive, nextTuesday, NOT_REACHED, sessionGroups } from "@/lib/format";
+import { callers, choirSettings, digits, eventWhenWhere, fmtDate, isActive, nextTuesday, NOT_REACHED, sessionGroups, upcomingBirthdays, waLink } from "@/lib/format";
 
 const VOICES = ["Soprano", "Alto", "Tenor", "Bass"];
 
@@ -195,7 +197,7 @@ function Overview() {
                       const d = g.items.filter((a) => a.outcome).length;
                       return (
                         <div key={g.caller.id} className="flex items-center gap-3">
-                          <Avatar name={g.caller.short_name} className="size-6 text-[9px]" />
+                          <Avatar name={g.caller.short_name} person={g.caller} className="size-6 text-[9px]" />
                           <span className="w-28 truncate text-[13px]">{g.caller.short_name}</span>
                           <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
                             <div className="h-full rounded-full bg-foreground" style={{ width: `${(d / (g.items.length || 1)) * 100}%` }} />
@@ -254,6 +256,8 @@ function Overview() {
             </CardContent>
           </Card>
 
+          <BirthdaysCard />
+
           {/* ---------- Latest event ---------- */}
           {ev && (
             <Link href={`/events/${ev.id}`} className="group block">
@@ -311,6 +315,63 @@ function Overview() {
     </div>
   );
 }
+
+function BirthdaysCard() {
+  const { S } = useData();
+  const list = upcomingBirthdays(S.people, 30);
+  const missing = S.people.filter((p) => isActive(p) && !p.dob).length;
+  const todayCount = list.filter((b) => b.inDays === 0).length;
+  const when = (n: number, d: Date) =>
+    n === 0 ? "Today" : n === 1 ? "Tomorrow" : n < 7 ? d.toLocaleDateString(undefined, { weekday: "long" }) : fmtDate(toIsoDate(d));
+  return (
+    <Card>
+      <CardHeader
+        icon={<Cake />}
+        title="Birthdays"
+        description={list.length ? "Next 30 days" : "None in the next 30 days"}
+        action={todayCount ? <Badge variant="gold">{todayCount} today</Badge> : undefined}
+      />
+      <CardContent>
+        {list.length > 0 && (
+          <ul className="-mx-2 space-y-0.5">
+            {list.slice(0, 6).map(({ p, date, inDays, turning }) => (
+              <li key={p.id} className={cn("flex items-center gap-3 rounded-lg px-2 py-1.5", inDays === 0 && "bg-amber/12")}>
+                <Avatar name={p.short_name || p.name} person={p} className="size-7 text-[10px]" />
+                <Link href={`/people?person=${p.id}`} className="min-w-0 flex-1 hover:underline">
+                  <span className="block truncate text-[13px] font-medium">{p.short_name || p.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {when(inDays, date)}
+                    {turning ? ` · turns ${turning}` : ""}
+                  </span>
+                </Link>
+                {p.phone && (
+                  <a
+                    href={waLink(p.phone, `Happy birthday, ${(p.short_name || p.name).split(" ")[0]}! 🎉`)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={buttonClass(inDays === 0 ? "outline" : "ghost", "icon-sm")}
+                    aria-label={`WhatsApp ${p.short_name || p.name}`}
+                    title="Send a birthday message on WhatsApp"
+                  >
+                    <MessageCircle />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {list.length > 6 && <p className="mt-2 text-xs text-muted-foreground">+ {list.length - 6} more this month</p>}
+        {missing > 0 && (
+          <p className={cn("text-xs text-muted-foreground", list.length > 0 && "mt-3 border-t pt-3")}>
+            {missing} {missing === 1 ? "person has" : "people have"} no date of birth yet. Add it on their page in People.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+const toIsoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function Legend({ color, label, value }: { color: string; label: string; value: number }) {
   return (

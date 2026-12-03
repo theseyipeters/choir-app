@@ -84,7 +84,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
         group: "People",
         label: p.name,
         hint: p.phone,
-        icon: <Avatar name={p.name} className="size-6 text-[9px]" />,
+        icon: <Avatar name={p.name} person={p} className="size-6 text-[9px]" />,
         href: `/people?person=${p.id}`,
         keywords: `${p.short_name} ${p.roles} ${digits(p.phone)} ${p.voice_part} ${S.labels.filter((l) => p.labels?.includes(l.id)).map((l) => l.name).join(" ")}`,
       })),

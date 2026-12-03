@@ -5,11 +5,12 @@ import { ChevronDown, ClipboardPaste, Plus, Rows3, Trash2, TriangleAlert } from 
 import { useApp } from "./app-state";
 import { LabelBadge, LabelPicker } from "./labels";
 import { Button, Dialog, Input, Menu, Segmented, Select, Textarea, cn } from "./ui";
-import { digits } from "@/lib/format";
+import { digits, fmtDob, parseDob } from "@/lib/format";
+import { PhotoPicker } from "./photo";
 
-type Row = { key: number; name: string; phone: string; labels: number[]; voice_part: string };
+type Row = { key: number; name: string; phone: string; labels: number[]; voice_part: string; dob: string; photo: string | null };
 let k = 0;
-const blank = (labels: number[]): Row => ({ key: ++k, name: "", phone: "", labels, voice_part: "" });
+const blank = (labels: number[]): Row => ({ key: ++k, name: "", phone: "", labels, voice_part: "", dob: "", photo: null });
 
 /** Parse "Name, phone" / "Name - phone" / "Name<TAB>phone" / "1. Name – phone" lines. */
 function parseList(text: string, labels: number[]): Row[] {
@@ -71,6 +72,7 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
   }, [S]);
 
   const ready = effRows.filter((r) => r.name.trim());
+  const badDob = ready.filter((r) => parseDob(r.dob) === null).length;
   const pasted = parseList(paste, pLabels);
 
   const setAll = (fn: (rs: Row[]) => Row[]) => {
@@ -80,7 +82,7 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
   const update = (key: number, patch: Partial<Row>) => setAll((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const addRow = () => {
     setAll((rs) => [...rs, blank(rs.at(-1)?.labels ?? defaultLabels)]);
-    setTimeout(() => listRef.current?.querySelector<HTMLInputElement>("[data-row]:last-child input")?.focus(), 0);
+    setTimeout(() => listRef.current?.querySelector<HTMLInputElement>('[data-row]:last-child input[aria-label="Full name"]')?.focus(), 0);
   };
 
   const close = () => {
@@ -94,11 +96,16 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
 
   const save = async () => {
     setSaving(true);
-    const r = await act(
+    const r = await act<{ ids: number[] }>(
       "/api/people/bulk",
-      { people: ready.map((x) => ({ name: x.name.trim(), short_name: x.name.trim(), phone: x.phone.trim(), labels: x.labels, voice_part: x.voice_part })) },
+      { people: ready.map((x) => ({ name: x.name.trim(), short_name: x.name.trim(), phone: x.phone.trim(), labels: x.labels, voice_part: x.voice_part, dob: parseDob(x.dob) ?? "" })) },
       `${ready.length} ${ready.length === 1 ? "member" : "members"} added`,
     );
+    if (r) {
+      // The server returns ids in the same order as the rows it was sent.
+      const photos = ready.map((x, i) => [r.ids[i], x.photo] as const).filter(([id, photo]) => id && photo);
+      for (const [id, data] of photos) await act("/api/people/photo", { id, data });
+    }
     setSaving(false);
     if (r) close();
   };
@@ -109,17 +116,21 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
       onClose={close}
       title="Add new members"
       description="Add several people at once. They're marked New. Give each one labels like Chorister or AEJ Volunteers."
-      className="max-w-3xl"
+      className="max-w-4xl"
       footer={
         <>
           <span className="mr-auto text-xs text-muted-foreground">
-            {mode === "rows" ? `${ready.length} ready to add` : `${pasted.length} found in your list`}
+            {mode === "rows"
+              ? badDob
+                ? `Fix ${badDob} ${badDob === 1 ? "birthday" : "birthdays"} to continue`
+                : `${ready.length} ready to add`
+              : `${pasted.length} found in your list`}
           </span>
           <Button variant="outline" onClick={close}>
             Cancel
           </Button>
           {mode === "rows" ? (
-            <Button onClick={save} disabled={saving || !ready.length}>
+            <Button onClick={save} disabled={saving || !ready.length || badDob > 0}>
               {saving ? "Adding…" : `Add ${ready.length || ""} ${ready.length === 1 ? "member" : "members"}`}
             </Button>
           ) : (
@@ -149,26 +160,36 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
 
       {mode === "rows" ? (
         <>
-          <div className="mb-2 hidden grid-cols-[1fr_160px_170px_110px_32px] gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid">
-            <span>Name</span>
+          <div className="mb-2 hidden grid-cols-[1fr_150px_160px_110px_120px_32px] gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid">
+            <span>Photo &amp; name</span>
             <span>Phone</span>
             <span>Labels</span>
             <span>Voice</span>
+            <span>Birthday</span>
           </div>
           <div ref={listRef} className="max-h-[48vh] space-y-2 overflow-y-auto p-1">
             {effRows.map((r, i) => {
               const dup = digits(r.phone).length >= 10 ? byPhone.get(digits(r.phone)) : undefined;
+              const dob = parseDob(r.dob);
               return (
                 <div key={r.key} data-row className="rounded-lg border p-2 sm:border-0 sm:p-0">
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_160px_170px_110px_32px] sm:items-center">
-                    <Input
-                      value={r.name}
-                      onChange={(e) => update(r.key, { name: e.target.value })}
-                      placeholder={i === 0 ? "Full name" : ""}
-                      aria-label="Full name"
-                      className="col-span-2 sm:col-span-1"
-                      data-autofocus={i === 0 ? true : undefined}
-                    />
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_150px_160px_110px_120px_32px] sm:items-center">
+                    <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                      <PhotoPicker
+                        compact
+                        name={r.name.trim() || "this person"}
+                        pending={r.photo}
+                        onPick={(photo) => update(r.key, { photo })}
+                        onRemove={() => update(r.key, { photo: null })}
+                      />
+                      <Input
+                        value={r.name}
+                        onChange={(e) => update(r.key, { name: e.target.value })}
+                        placeholder={i === 0 ? "Full name" : ""}
+                        aria-label="Full name"
+                        data-autofocus={i === 0 ? true : undefined}
+                      />
+                    </div>
                     <Input
                       value={r.phone}
                       onChange={(e) => update(r.key, { phone: e.target.value })}
@@ -185,6 +206,15 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
                         <option key={v}>{v}</option>
                       ))}
                     </Select>
+                    <Input
+                      value={r.dob}
+                      onChange={(e) => update(r.key, { dob: e.target.value })}
+                      placeholder={i === 0 ? "12/3 or 12/3/1995" : ""}
+                      aria-label="Birthday (day/month, year optional)"
+                      aria-invalid={dob === null}
+                      title={dob ? fmtDob(dob) : "Day/month, year optional"}
+                      className={cn("font-mono", dob === null && "border-maroon")}
+                    />
                     <Button
                       variant="ghost"
                       size="icon-sm"
@@ -195,6 +225,11 @@ export function AddMembersDialog({ open, onClose }: { open: boolean; onClose: ()
                       <Trash2 />
                     </Button>
                   </div>
+                  {dob === null && (
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-maroon">
+                      <TriangleAlert className="size-3.5" /> Not a date we can read. Use day/month, like 12/3 or 12/3/1995
+                    </p>
+                  )}
                   {dup && (
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-maroon">
                       <TriangleAlert className="size-3.5" /> Same number as {dup}, already in the choir

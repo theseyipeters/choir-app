@@ -49,7 +49,9 @@ Sign out from **Settings › Sign out**. Changing `CHOIR_PASSCODE` signs every d
   those show with a **\*** and a "to review" banner so an admin can Keep or Remove them. People not on the list check in as
   visitors (name + phone); add them to People from the event page. **End check-in** (on the QR screen or event page) stops
   the code and can mark everyone else absent; **Reopen check-in** undoes the stop. Admins can always tick by hand.
-- **People**: add choristers/volunteers, set voice part, status, leader/caller.
+- **People**: add choristers/volunteers, set voice part, status, leader/caller, date of birth (Overview lists the next
+  30 days of birthdays). Click the round picture at the top of someone's page to add a photo; it's cropped to a square,
+  shrunk to a few KB and kept in the database (included in backups).
   Everyone has **labels** (Chorister, AEJ Volunteers, or your own; Settings › Labels). A volunteer who joins the choir keeps
   the AEJ Volunteers label and gets Chorister too.
 - **Activity**: every change made in the app is logged (who was added, calls logged, ticks, locks…).

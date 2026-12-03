@@ -83,7 +83,7 @@ export default function CallLog() {
                         </span>
                         <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
                           <div className="flex min-w-0 flex-1 items-start gap-3">
-                            <Avatar name={x.p.name} />
+                            <Avatar name={x.p.name} person={x.p} />
                             <div className="min-w-0">
                               <Link
                                 href={`/people?person=${x.p.id}`}

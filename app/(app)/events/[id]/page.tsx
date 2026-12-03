@@ -249,7 +249,7 @@ export default function EventView() {
                     </Td>
                     <Td>
                       <div className="flex items-center gap-2.5">
-                        <Avatar name={p.name} className="hidden size-7 text-[10px] sm:grid" />
+                        <Avatar name={p.name} person={p} className="hidden size-7 text-[10px] sm:grid" />
                         <span className="font-medium whitespace-nowrap">{p.short_name}</span>
                         <PersonLabels p={p} hideChorister />
                         {!!p.is_leader && <Badge variant="maroon">Leader</Badge>}

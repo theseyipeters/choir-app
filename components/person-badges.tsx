@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Check, CircleHelp, PhoneForwarded, PhoneOff, PhoneMissed, Ban } from "lucide-react";
 import { EXCLUDED_STATUSES, type Person } from "@/lib/types";
 import { initials, NOT_REACHED, OUT_LABEL } from "@/lib/format";
@@ -23,16 +24,36 @@ export function PersonBadges({ p, compact, noLabels }: { p: Person; compact?: bo
   );
 }
 
-export function Avatar({ name, className, ring }: { name: string; className?: string; ring?: boolean }) {
+/** URL of someone's photo, or undefined when they don't have one. */
+export const photoUrl = (p?: Pick<Person, "id" | "photo"> | null) => (p?.photo ? `/api/photo/${p.id}?v=${p.photo}` : undefined);
+
+/** Round photo, or initials when there's no photo (or it fails to load). Pass `person` to pick up their photo. */
+export function Avatar({
+  name,
+  person,
+  className,
+  ring,
+}: {
+  name: string;
+  person?: Pick<Person, "id" | "photo"> | null;
+  className?: string;
+  ring?: boolean;
+}) {
+  const src = photoUrl(person);
+  const [failed, setFailed] = useState<string>();
   return (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full border bg-muted text-[11px] font-semibold tracking-wide text-foreground/80 select-none",
+        "relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border bg-muted text-[11px] font-semibold tracking-wide text-foreground/80 select-none",
         ring && "ring-2 ring-card",
         className,
       )}
     >
       {initials(name)}
+      {src && failed !== src && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} className="absolute inset-0 size-full object-cover" />
+      )}
     </span>
   );
 }
