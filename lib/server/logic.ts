@@ -53,10 +53,12 @@ export async function randomize(db: Db, sid: number) {
     .filter((p) => p.is_caller && !EXCLUDED.includes(p.status))
     .sort((a, b) => nkey(a.caller_order) - nkey(b.caller_order) || cmp(a.name, b.name));
   if (!callers.length) throw new UserError("No callers are set up yet. Tick 'Caller' on at least one person.");
-  const pool = people.filter((p) => !p.is_leader && !p.is_caller && !p.no_calls && !EXCLUDED.includes(p.status));
   const cur = await db.collection<Doc>("sessions").findOne({ _id: sid });
   if (!cur) throw new NotFound("Session not found");
   if (cur.locked) throw new UserError("This week's groups are locked. Unlock them first to reshuffle.");
+  // People added to a group by hand stay where they were put; only the rest are shuffled.
+  const kept = new Set((await find(db, "assignments", { session_id: sid, manual: true })).map((a) => a.person_id as number));
+  const pool = people.filter((p) => !p.is_leader && !p.is_caller && !p.no_calls && !EXCLUDED.includes(p.status) && !kept.has(p.id));
   const earlier = (await find(db, "sessions")).filter(
     (s) => s.id !== sid && (s.date < cur.date || (s.date === cur.date && s.id < sid)),
   );
@@ -116,7 +118,7 @@ export async function randomize(db: Db, sid: number) {
     if (best) break;
   }
   if (!best) throw new UserError("Couldn't split the list fairly. Try again.");
-  await db.collection("assignments").deleteMany({ session_id: sid });
+  await db.collection("assignments").deleteMany({ session_id: sid, manual: { $ne: true } });
   for (const [cid, members] of best) {
     for (const p of members) {
       await insert(db, "assignments", { session_id: sid, caller_id: cid, person_id: p.id, outcome: "", note: "" });
@@ -514,18 +516,25 @@ export const actions: Record<string, Handler> = {
       await log("care", changes.note ? `Noted for ${who}: ${quote(changes.note)} (${wk})` : `Removed the note for ${who} (${wk})`);
     return {};
   },
+  /** Put someone in a caller's group for a week. manual: true marks it as a by-hand addition (kept on reshuffle). */
   "assignments/add": async (db, body, log) => {
+    const sess = await one(db, "sessions", body.session_id);
+    if (!sess) throw new NotFound("Session not found");
+    const [person, caller] = [await one(db, "people", body.person_id), await one(db, "people", body.caller_id)];
+    if (!person || !caller) throw new NotFound("Person not found");
+    if (person._id === caller._id) throw new UserError("A caller can't be in their own group.");
+    const already = await db.collection<Doc>("assignments").findOne({ session_id: sess._id, person_id: person._id });
+    if (already) throw new UserError(`${person.name} is already in ${await personName(db, already.caller_id)}'s group this week.`);
+    const manual = !!body.manual;
     const id = await insert(db, "assignments", {
-      session_id: Number(body.session_id),
-      caller_id: Number(body.caller_id),
-      person_id: Number(body.person_id),
+      session_id: sess._id,
+      caller_id: caller._id,
+      person_id: person._id,
       outcome: "",
       note: "",
+      ...(manual ? { manual: true } : {}),
     });
-    await log(
-      "care",
-      `Added ${await personName(db, body.person_id)} to ${await personName(db, body.caller_id)}'s group (${weekName(await one(db, "sessions", body.session_id))})`,
-    );
+    await log("care", `Added ${person.name} to ${caller.name}'s group${manual ? " by hand" : ""} (${weekName(sess)})`);
     return { id };
   },
   "assignments/delete": async (db, body, log) => {

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRightLeft, Copy, MoreHorizontal, PhoneCall, PhoneOff, Download, Eye, EyeOff, Lock, LockOpen, Shuffle, Trash2, UserPlus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRightLeft, Copy, MoreHorizontal, PhoneCall, PhoneOff, Download, Eye, EyeOff, Lock, LockOpen, Search, Shuffle, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { useData } from "@/components/app-state";
 import { Avatar, OUTCOME_META, PersonBadges } from "@/components/person-badges";
 import { WhatsAppPreview } from "@/components/whatsapp-preview";
@@ -24,7 +24,7 @@ import {
   cn,
 } from "@/components/ui";
 import { callers, careMessage, copyText, digits, fmtDate, isPool, NOT_REACHED, sessionGroups } from "@/lib/format";
-import { OUTCOMES, type Assignment, type Outcome } from "@/lib/types";
+import { EXCLUDED_STATUSES, OUTCOMES, type Assignment, type Outcome, type Person } from "@/lib/types";
 
 const OUT_STYLE: Record<string, string> = {
   reached: "border-success bg-success text-white dark:text-black",
@@ -308,6 +308,13 @@ export default function CareSession() {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
                             {p.name} <PersonBadges p={p} compact />
+                            {a.manual && (
+                              <span title="Added to this group by hand. Stays put if the week is reshuffled.">
+                                <Badge variant="info" className="gap-1">
+                                  <UserPlus /> Added by hand
+                                </Badge>
+                              </span>
+                            )}
                           </div>
                           <a href={`tel:${digits(p.phone)}`} className="text-xs text-muted-foreground hover:text-foreground">
                             <Mono>{p.phone}</Mono>
@@ -337,6 +344,20 @@ export default function CareSession() {
                                       <ArrowRightLeft /> {c.short_name}
                                     </MenuItem>
                                   ))}
+                                  <div className="my-1 border-t" />
+                                </>
+                              )}
+                              {a.manual && (
+                                <>
+                                  <MenuItem
+                                    className="text-maroon"
+                                    onClick={() => {
+                                      close();
+                                      act("/api/assignments/delete", { id: a.id }, `${p.short_name} removed from this week`);
+                                    }}
+                                  >
+                                    <UserMinus /> Remove from this week
+                                  </MenuItem>
                                   <div className="my-1 border-t" />
                                 </>
                               )}
@@ -408,6 +429,19 @@ export default function CareSession() {
                 })}
                 {!items.length && <li className="px-4 py-6 text-center text-sm text-muted-foreground">No one here.</li>}
               </ul>
+              <div className="border-t px-3 py-2">
+                <AddToGroup
+                  caller={g.caller}
+                  taken={placed}
+                  onAdd={(p) =>
+                    act(
+                      "/api/assignments/add",
+                      { session_id: s.id, caller_id: g.caller.id, person_id: p.id, manual: true },
+                      `${p.short_name} added to ${g.caller.short_name}'s group`,
+                    )
+                  }
+                />
+              </div>
             </Card>
           );
         })}
@@ -444,5 +478,97 @@ export default function CareSession() {
         )}
       </div>
     </>
+  );
+}
+
+/** Why someone isn't in the weekly shuffle, shown next to their name in the picker. */
+function offListReason(p: Person) {
+  if (EXCLUDED_STATUSES.includes(p.status)) return p.status;
+  if (p.is_leader) return "Leader";
+  if (p.is_caller) return "Caller";
+  if (p.no_calls) return "Off calling list";
+  return "";
+}
+
+/** "Add someone" button for a group: search anyone not already in this week and put them in by hand. */
+function AddToGroup({ caller, taken, onAdd }: { caller: Person; taken: Set<number>; onAdd: (p: Person) => void }) {
+  return (
+    <Menu
+      align="start"
+      size={{ w: 320, h: 380 }}
+      className="w-80 p-0"
+      trigger={({ toggle }) => (
+        <Button variant="ghost" size="sm" onClick={toggle} className="w-full justify-start text-muted-foreground">
+          <UserPlus /> Add someone
+        </Button>
+      )}
+    >
+      {(close) => <AddToGroupList caller={caller} taken={taken} onPick={(p) => (close(), onAdd(p))} />}
+    </Menu>
+  );
+}
+
+function AddToGroupList({ caller, taken, onPick }: { caller: Person; taken: Set<number>; onPick: (p: Person) => void }) {
+  const { S } = useData();
+  const [q, setQ] = useState("");
+  const [hi, setHi] = useState(0);
+  const list = useMemo(() => {
+    const ql = q.trim().toLowerCase();
+    const qd = digits(q);
+    return S.people
+      .filter((p) => p.id !== caller.id && !taken.has(p.id))
+      .filter((p) => !ql || `${p.name} ${p.short_name}`.toLowerCase().includes(ql) || (qd.length >= 3 && digits(p.phone).includes(qd)))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [S.people, caller.id, taken, q]);
+  const shown = list.slice(0, 50);
+  const cur = Math.min(hi, shown.length - 1);
+
+  return (
+    <div>
+      <div className="flex items-center gap-2 border-b px-3">
+        <Search className="size-4 shrink-0 text-muted-foreground" />
+        <input
+          autoFocus
+          value={q}
+          onChange={(e) => (setQ(e.target.value), setHi(0))}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") (e.preventDefault(), setHi(Math.min(cur + 1, shown.length - 1)));
+            else if (e.key === "ArrowUp") (e.preventDefault(), setHi(Math.max(cur - 1, 0)));
+            else if (e.key === "Enter" && shown[cur]) (e.preventDefault(), onPick(shown[cur]));
+          }}
+          placeholder={`Add to ${caller.short_name}'s group…`}
+          aria-label="Search people"
+          className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        />
+      </div>
+      <ul className="max-h-72 overflow-y-auto p-1" role="listbox">
+        {shown.map((p, i) => {
+          const why = offListReason(p);
+          return (
+            <li key={p.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={i === cur}
+                onMouseEnter={() => setHi(i)}
+                onClick={() => onPick(p)}
+                className={cn("flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm", i === cur && "bg-muted")}
+              >
+                <Avatar name={p.name} person={p} className="size-7 text-[10px]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{p.name}</span>
+                  {p.phone && <span className="block font-mono text-[11px] text-muted-foreground">{p.phone}</span>}
+                </span>
+                {why && <span className="shrink-0 text-[11px] text-muted-foreground">{why}</span>}
+              </button>
+            </li>
+          );
+        })}
+        {!shown.length && (
+          <li className="px-3 py-6 text-center text-sm text-muted-foreground">{q ? "No one matches." : "Everyone is already in a group this week."}</li>
+        )}
+        {list.length > shown.length && <li className="px-3 py-2 text-xs text-muted-foreground">Keep typing to see more…</li>}
+      </ul>
+    </div>
   );
 }

@@ -45,6 +45,8 @@ export interface Assignment {
   person_id: number;
   outcome: Outcome;
   note: string;
+  /** Added to the group by hand (e.g. someone off the calling list). Kept in place when the week is reshuffled. */
+  manual?: boolean;
 }
 
 export interface ChoirEvent {
